@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="zh"><head>
+<html lang="zh">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<meta http-equiv="refresh" content="60">
 <script>
 /* 主题:light(默认)/ dark / system,存在 localStorage 'vr-theme',整个网站共用 */
 (function () {
@@ -25,24 +25,489 @@
   window.addEventListener('storage', function (e) { if (e.key === KEY) { pref = e.newValue || 'light'; changed(); } });
 })();
 </script>
-<title>爆款雷达 · 还在加载</title>
+<title>工作台</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
-  :root{color-scheme:light;--bg:#f5f6fa;--text:#151b26;--muted:#586276;--faint:#8a93a4;--ring:#dfe3ea}
-  :root[data-theme="dark"]{color-scheme:dark;--bg:#0a0d13;--text:#e8e8ea;--muted:#9a9aa2;--faint:#6e6e78;--ring:#2a2f3a}
-  body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;
-       background:var(--bg);color:var(--text);text-align:center;padding:24px;
-       font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif}
-  .spin{width:34px;height:34px;margin:0 auto 26px;border:3px solid var(--ring);
-        border-top-color:#ff785a;border-radius:50%;animation:s 1s linear infinite}
-  @keyframes s{to{transform:rotate(360deg)}}
-  h1{font-size:23px;margin:0 0 14px;font-weight:600}
-  p{margin:8px 0;color:var(--muted);font-size:15px;line-height:1.75}
-  .hint{margin-top:30px;font-size:13.5px;color:var(--faint)}
-  @media(prefers-reduced-motion:reduce){.spin{animation:none}}
-</style></head><body><div>
-  <div class="spin"></div>
-  <h1>你的页面还在加载中,请稍等</h1>
-  <p>第一次大约需要 20-60 分钟。</p>
-  <p>这一页会自己刷新,你可以先去忙别的。</p>
-  <p class="hint">等很久都没变?回到安装 SOP 第 7 步,<br>到仓库的 Actions 看 Sync Content 有没有跑完。</p>
-</div></body></html>
+  :root {
+    color-scheme: light;
+    --bg: #f5f6fa; --card: #ffffff; --card-hi: #f2f4f8; --border: #e1e5ed; --border-hi: #c8d0dd;
+    --text: #151b26; --muted: #586276; --faint: #8a93a4; --accent: #2563eb; --green: #11905a;
+    --orange: #c2690b; --pink: #d6336c; --red: #d92d2d; --fire1: #ff8a3d; --fire2: #ff4d6d; --hot: #e0561f;
+    --header-bg: rgba(245,246,250,.88); --inset: #f5f6fa; --embed: #eceff5;
+    --shim-a: #eceff5; --shim-b: #f8f9fc; --scroll: #c8d0dd; --scroll-hi: #a9b3c3; --ghost: #b3bccb;
+    --cnt-bg: rgba(21,27,38,.06); --shadow: rgba(30,40,60,.13); --overlay: rgba(245,246,250,.92);
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #0a0d13; --card: #11151d; --card-hi: #151a24; --border: #1d2430; --border-hi: #2c3546;
+    --text: #e8ecf3; --muted: #8a94a6; --faint: #5b6577; --accent: #5ea1ff; --green: #3fd68f;
+    --orange: #f0a33f; --pink: #ff6b9d; --red: #ff5c5c; --fire1: #ff8a3d; --fire2: #ff4d6d; --hot: #ff7a4d;
+    --header-bg: rgba(10,13,19,.86); --inset: #0c0f16; --embed: #080b10;
+    --shim-a: #0b0e15; --shim-b: #121826; --scroll: #232c3b; --scroll-hi: #2c3546; --ghost: #2c3546;
+    --cnt-bg: rgba(255,255,255,.06); --shadow: rgba(0,0,0,.45); --overlay: rgba(6,8,12,.88);
+  }
+  :root {
+    --font:'Inter',-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;
+    --disp:'Space Grotesk','Inter','PingFang SC','Microsoft YaHei',sans-serif;
+  }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { background:var(--bg); color:var(--text); font-family:var(--font); -webkit-font-smoothing:antialiased; }
+  ::selection { background:rgba(94,161,255,.3); }
+  ::-webkit-scrollbar { width:10px; } ::-webkit-scrollbar-thumb { background:var(--scroll); border-radius:8px; }
+  :focus-visible { outline:2px solid var(--accent); outline-offset:2px; border-radius:6px; }
+  .ic { width:14px; height:14px; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; fill:none; flex:none; }
+
+  header { position:sticky; top:0; z-index:50; background:var(--header-bg);
+    backdrop-filter:blur(14px); border-bottom:1px solid var(--border); padding:13px 20px; }
+  .hrow { display:flex; flex-wrap:wrap; gap:10px; align-items:center; max-width:1200px; margin:0 auto; }
+  .brand { display:flex; align-items:center; gap:10px; margin-right:auto; }
+  .mark { width:31px; height:31px; border-radius:9px; display:grid; place-items:center;
+    background:linear-gradient(135deg,var(--fire1),var(--fire2)); box-shadow:0 4px 16px rgba(255,92,80,.35); }
+  .mark .ic { width:17px; height:17px; color:#fff; }
+  h1 { font-family:var(--disp); font-size:16.5px; font-weight:700; line-height:1.15; }
+  h1 small { display:block; color:var(--faint); font-family:var(--font); font-weight:400; font-size:10.5px; }
+  .me { display:flex; align-items:center; gap:8px; font-size:13px; color:var(--muted); cursor:pointer;
+    background:var(--card); border:1px solid var(--border); border-radius:10px; padding:7px 12px;
+    transition:border-color .18s; }
+  .me:hover { border-color:var(--border-hi); }
+  .me b { color:var(--text); }
+
+  nav { display:flex; gap:7px; max-width:1200px; margin:12px auto 0; flex-wrap:wrap; }
+  .ntab { display:inline-flex; align-items:center; gap:7px; background:var(--card);
+    border:1px solid var(--border); border-radius:999px; padding:7px 16px; font-size:13.5px;
+    color:var(--muted); cursor:pointer; user-select:none; transition:all .18s; }
+  .ntab:hover { border-color:var(--border-hi); color:var(--text); }
+  .ntab.on { color:var(--text); background:linear-gradient(135deg,rgba(255,138,61,.15),rgba(255,77,109,.15));
+    border-color:rgba(255,120,90,.45); }
+
+  main { max-width:1200px; margin:22px auto; padding:0 20px; }
+  .page { display:none; } .page.on { display:block; }
+
+  .stats { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:18px; }
+  .stat { flex:1; min-width:130px; background:var(--card); border:1px solid var(--border);
+    border-radius:14px; padding:14px 16px; }
+  .stat .v { font-family:var(--disp); font-size:26px; font-weight:700; font-variant-numeric:tabular-nums; }
+  .stat .l { color:var(--faint); font-size:12px; margin-top:2px; }
+  .stat.sh .v { color:var(--orange); } .stat.dn .v { color:var(--green); } .stat.pd .v { color:var(--accent); }
+
+  section { background:var(--card); border:1px solid var(--border); border-radius:16px;
+    padding:16px 18px; margin-bottom:16px; }
+  section h2 { font-size:14px; font-weight:600; display:flex; align-items:center; gap:8px; margin-bottom:12px; }
+  section h2 .ic { color:var(--orange); }
+  section h2 small { color:var(--faint); font-weight:400; font-size:11.5px; margin-left:auto; }
+  .row { display:flex; align-items:center; gap:10px; padding:10px 0; border-top:1px solid var(--border);
+    font-size:13px; flex-wrap:wrap; }
+  .row .hookline { flex:1; min-width:200px; color:var(--text); overflow:hidden; text-overflow:ellipsis;
+    white-space:nowrap; }
+  .row .hookline small { color:var(--faint); display:block; font-size:11px; margin-top:1px; }
+  .row .who2 { color:var(--accent); text-decoration:none; font-weight:600; font-size:12px; white-space:nowrap; }
+  .xb { font-family:var(--disp); font-weight:600; font-size:11px; color:var(--orange);
+    border:1px solid rgba(240,163,63,.4); background:rgba(240,163,63,.07); border-radius:99px;
+    padding:2px 8px; white-space:nowrap; }
+  .pill { display:inline-flex; align-items:center; gap:4px; background:var(--inset); color:var(--muted);
+    border:1px solid var(--border); border-radius:9px; padding:5.5px 10px; font-size:11.5px;
+    cursor:pointer; text-decoration:none; font-family:var(--font); transition:all .18s; white-space:nowrap; }
+  .pill .ic { width:11px; height:11px; }
+  .pill:hover { color:var(--accent); border-color:rgba(94,161,255,.5); }
+  .pill.ok:hover { color:var(--green); border-color:rgba(63,214,143,.5); }
+  .pill.bad:hover { color:var(--red); border-color:rgba(255,92,92,.5); }
+  .none { color:var(--faint); font-size:13px; padding:14px 0 6px; }
+
+  .act { display:flex; gap:9px; padding:7px 0; border-top:1px solid var(--border);
+    font-size:12.5px; color:var(--muted); }
+  .act time { color:var(--faint); font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .act b { color:var(--text); font-weight:600; }
+  .act .to { color:var(--orange); }
+
+  #radarWrap { height:calc(100vh - 150px); min-height:500px; border:1px solid var(--border);
+    border-radius:16px; overflow:hidden; }
+  #radarWrap iframe { width:100%; height:100%; border:0; }
+
+  .sop { max-width:820px; }
+  .sop h3 { font-size:15px; margin:22px 0 10px; display:flex; gap:8px; align-items:center; }
+  .sop h3 .ic { color:var(--orange); }
+  .sop ol { margin:0 0 8px 22px; color:var(--muted); font-size:13.5px; line-height:1.9; }
+  .sop ol b { color:var(--text); }
+  .sop p { color:var(--muted); font-size:13px; line-height:1.7; margin-bottom:6px; }
+  .sop table { border-collapse:collapse; font-size:13px; margin:8px 0; }
+  .sop td, .sop th { border:1px solid var(--border); padding:7px 14px; color:var(--muted); }
+  .sop th { color:var(--text); background:var(--card-hi); }
+
+  #mission { border:1px solid rgba(255,120,90,.35); border-radius:16px; padding:15px 18px;
+    margin-bottom:14px; background:linear-gradient(135deg,rgba(255,138,61,.10),rgba(255,77,109,.10)); }
+  #mission .mt { font-weight:600; font-size:14px; display:flex; gap:8px; align-items:center; }
+  #mission .mt .ic { color:var(--orange); }
+  #mission .md { color:var(--muted); font-size:12.5px; margin-top:5px; line-height:1.6; }
+  #mission .md b { color:var(--text); font-family:var(--disp); }
+  #overlay { position:fixed; inset:0; background:var(--overlay); backdrop-filter:blur(6px);
+    z-index:200; display:none; place-items:center; }
+  #overlay.show { display:grid; }
+  .obox { background:var(--card); border:1px solid var(--border-hi); border-radius:18px;
+    padding:28px 30px; width:min(92vw,380px); }
+  .obox h2 { font-family:var(--disp); font-size:18px; margin-bottom:6px; }
+  .obox p { color:var(--muted); font-size:13px; margin-bottom:16px; }
+  .obox input, .obox select { width:100%; background:var(--inset); color:var(--text);
+    border:1px solid var(--border); border-radius:10px; padding:10px 13px; font-size:14px;
+    font-family:var(--font); margin-bottom:11px; }
+  .obox input:focus, .obox select:focus { border-color:var(--accent); outline:none; }
+  .obox button { width:100%; background:linear-gradient(135deg,var(--fire1),var(--fire2));
+    color:#fff; border:0; border-radius:10px; padding:11px; font-size:14px; font-weight:600;
+    font-family:var(--font); cursor:pointer; }
+  .obox button:active { transform:scale(.98); }
+
+  #toast { position:fixed; bottom:26px; left:50%; transform:translateX(-50%) translateY(8px);
+    background:var(--card-hi); border:1px solid var(--border-hi); border-radius:11px;
+    padding:11px 20px; font-size:13px; display:none; z-index:300; opacity:0;
+    box-shadow:0 12px 32px var(--shadow); transition:opacity .2s, transform .2s; }
+  #toast.show { display:block; opacity:1; transform:translateX(-50%) translateY(0); }
+  .theme { display: inline-flex; gap: 2px; padding: 3px; background: var(--card);
+    border: 1px solid var(--border); border-radius: 10px; }
+  .theme button { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 28px;
+    border: 0; border-radius: 7px; background: transparent; color: var(--faint); cursor: pointer;
+    transition: color .18s, background .18s; }
+  .theme button:hover { color: var(--text); }
+  .theme button[aria-pressed="true"] { background: var(--card-hi); color: var(--accent);
+    box-shadow: inset 0 0 0 1px var(--border-hi); }
+  .theme .ic { width: 15px; height: 15px; }
+  @media (prefers-reduced-motion: reduce) { * { animation:none!important; transition:none!important; } }
+</style>
+</head>
+<body>
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+  <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></symbol>
+  <symbol id="i-flame" viewBox="0 0 24 24"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+  <symbol id="i-ext" viewBox="0 0 24 24"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol>
+  <symbol id="i-video" viewBox="0 0 24 24"><path d="m10 8 6 4-6 4Z"/><rect x="2" y="4" width="20" height="16" rx="3"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></symbol>
+  <symbol id="i-radar" viewBox="0 0 24 24"><path d="M19.07 4.93A10 10 0 0 0 6.99 3.34"/><path d="M4 6h.01"/><path d="M2.29 9.62A10 10 0 1 0 21.31 8.35"/><path d="M16.24 7.76A6 6 0 1 0 8.23 16.67"/><path d="M12 18h.01"/><path d="M17.99 11.66A6 6 0 0 1 15.77 16.67"/><circle cx="12" cy="12" r="2"/><path d="m13.41 10.59 5.66-5.66"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+</svg>
+<header>
+  <div class="hrow">
+    <div class="brand">
+      <div class="mark"><svg class="ic"><use href="#i-flame"/></svg></div>
+      <h1>工作台<small id="updated"></small></h1>
+    </div>
+    <div class="theme" role="group" aria-label="主题">
+      <button type="button" data-t="light" title="浅色" aria-label="浅色"><svg class="ic"><use href="#i-sun"/></svg></button>
+      <button type="button" data-t="dark" title="深色" aria-label="深色"><svg class="ic"><use href="#i-moon"/></svg></button>
+      <button type="button" data-t="system" title="跟随系统" aria-label="跟随系统"><svg class="ic"><use href="#i-monitor"/></svg></button>
+    </div>
+    <div class="me" id="meBtn" title="点击修改身份">
+      <svg class="ic"><use href="#i-user"/></svg><span id="meLabel">未登记</span>
+    </div>
+  </div>
+  <nav>
+    <div class="ntab on" data-p="work"><svg class="ic"><use href="#i-clock"/></svg>今日工作</div>
+    <div class="ntab" data-p="radar"><svg class="ic"><use href="#i-radar"/></svg>爆款雷达</div>
+    <div class="ntab" data-p="sop"><svg class="ic"><use href="#i-book"/></svg>SOP</div>
+  </nav>
+</header>
+<main>
+  <div class="page on" id="p-work">
+    <div id="mission"></div>
+    <div class="stats">
+      <div class="stat pd"><div class="v" id="stPending">–</div><div class="l">未处理(待挑选)</div></div>
+      <div class="stat sh"><div class="v" id="stShoot">–</div><div class="l">拍摄中</div></div>
+      <div class="stat dn"><div class="v" id="stDone">–</div><div class="l">已处理</div></div>
+    </div>
+    <section id="secShoot">
+      <h2><svg class="ic"><use href="#i-video"/></svg>拍摄中队列<small>做完一条,点「完成」</small></h2>
+      <div id="shootList"></div>
+    </section>
+    <section id="secPick">
+      <h2><svg class="ic"><use href="#i-flame"/></svg>本周待挑选爆款 Top 8<small>看中就点「选中拍摄」,细看去爆款雷达</small></h2>
+      <div id="pickList"></div>
+    </section>
+  </div>
+  <div class="page" id="p-radar"><div id="radarWrap"></div></div>
+  <div class="page sop" id="p-sop">
+    <section>
+      <h3><svg class="ic"><use href="#i-flame"/></svg>SOP-01 · Marketer 每周选题流程(周一,约30分钟)</h3>
+      <ol>
+        <li>打开<b>爆款雷达</b>,点快筛「<b>真爆款 ×2+</b>」+「<b>近7天</b>」</li>
+        <li>看「爆款热词」确认本周主题方向(热词越多的主题越优先)</li>
+        <li>挑 <b>3–5 条</b>适合改编的。标准:话题跟我们相关 / Hook 可复制 / 我们拍得出来</li>
+        <li>每条点「<b>Brief</b>」复制 → 发到拍摄群</li>
+        <li>把选中的卡片<b>拖到「拍摄中」</b></li>
+        <li>明显不适合的拖「跳过」,保持未处理越少越好</li>
+      </ol>
+    </section>
+    <section>
+      <h3><svg class="ic"><use href="#i-video"/></svg>SOP-02 · Content Creator 拍摄改编流程(每条 ≤1天)</h3>
+      <ol>
+        <li>打开工作台「<b>今日工作</b>」,看拍摄中队列,从最旧的开始</li>
+        <li>打开原帖看 <b>3 遍</b>:第1遍看整体 / 第2遍拆 Hook(前3秒为什么让人停下) / 第3遍记结构(几个镜头、什么节奏)</li>
+        <li><b>改编不照抄</b>:换成我们的案例、口吻、行业。保留结构,替换内容</li>
+        <li>拍摄 → 剪辑。<b>前3秒必须有钩子</b>,字幕开头即出</li>
+        <li>发布后回到工作台,该条点「<b>完成</b>」</li>
+      </ol>
+    </section>
+    <section>
+      <h3><svg class="ic"><use href="#i-book"/></svg>SOP-03 · 状态定义(团队统一语言)</h3>
+      <table>
+        <tr><th>状态</th><th>意思</th><th>谁负责改</th></tr>
+        <tr><td>未处理</td><td>还没人筛选过</td><td>Marketer 每周清理</td></tr>
+        <tr><td>拍摄中</td><td>已选中,正在改编/拍摄/剪辑</td><td>Marketer 选中时拖入</td></tr>
+        <tr><td>已处理</td><td>已发布或已完成改编</td><td>Creator 完成时点</td></tr>
+        <tr><td>跳过</td><td>不适合我们,不再考虑</td><td>任何人</td></tr>
+      </table>
+    </section>
+    <section>
+      <h3><svg class="ic"><use href="#i-radar"/></svg>SOP-04 · 看到「引流」标签的帖子怎么学</h3>
+      <p>带「引流」标的帖子,重点<b>不是内容,是漏斗</b>。记录三件事:</p>
+      <ol>
+        <li>留言<b>关键词</b>是什么?(例:留言「Start」)</li>
+        <li>送的<b>诱饵</b>是什么?(模板 / 课程 / 清单)</li>
+        <li>之后导去<b>哪里</b>?(DM 自动回复 → 链接 → 报名页)</li>
+      </ol>
+      <p>好的打法直接抄结构,用我们的 GHL / ManyChat 实现。</p>
+    </section>
+    <section>
+      <h3><svg class="ic"><use href="#i-user"/></svg>SOP-05 · 竞对名单管理(发现好账号就加进来)</h3>
+      <ol>
+        <li>打开 Supabase「<b>competitors</b>」表,加一行</li>
+        <li><b>Username</b>:贴账号名或 IG <b>主页</b>链接都行(带 ?igsh= 参数没关系;不要贴帖子链接)</li>
+        <li><b>Tracker</b>:选 IG Competitors 或 AI Competitors</li>
+        <li><b>Active</b>:打勾✅ — <b>没勾不会抓</b></li>
+        <li>每周一自动生效;停止追踪 = 取消勾,不用删行</li>
+      </ol>
+      <p>加账号的标准:跟我们领域相关 / 内容有爆款相 / 值得学。发现雷达里某账号长期没爆款,把它 Active 取消,腾出额度换新的。</p>
+    </section>
+    <section>
+      <h3><svg class="ic"><use href="#i-user"/></svg>SOP-06 · 第一次设置 & 常见问题</h3>
+      <ol>
+        <li><b>登记身份:</b>第一次打开工作台会弹「你是谁」→ 输名字、选角色。这决定你看到的任务卡和排版</li>
+        <li><b>直接改状态:</b>雷达里把卡片拖到上方分类,或用卡片下拉选。看到绿色 ✓ 就成了。<b>不需要输任何密钥</b> —— 这套系统天生只允许改状态,改不了别的数据,所以安全无需登录</li>
+      </ol>
+      <p><b>常见问题:</b></p>
+      <table>
+        <tr><th>现象</th><th>原因</th><th>解决</th></tr>
+        <tr><td>改了状态没反应 / 报错</td><td>网络断了,或页面是旧版</td><td>刷新页面(Ctrl+Shift+R)再试</td></tr>
+        <tr><td>队友改的状态我看不到</td><td>页面最多 10 分钟同步一次</td><td>刷新页面即可;自己的改动是即时的</td></tr>
+        <tr><td>网页打不开 / 数据是空的</td><td>每周自动更新那天可能还在跑</td><td>等 1 小时后再开;还不行找老板看 GitHub Actions</td></tr>
+      </table>
+      <p>状态存在云端(Supabase),换电脑、关机都不会丢,全团队实时共享。</p>
+    </section>
+  </div>
+</main>
+<div id="overlay"><div class="obox">
+  <h2>👋 你是谁?</h2>
+  <p>登记一次,方便团队知道是谁在操作。</p>
+  <input id="oName" placeholder="你的名字" maxlength="20">
+  <select id="oRole">
+    <option value="Marketer">Marketer(选题/投放)</option>
+    <option value="Content Creator">Content Creator(拍摄/剪辑)</option>
+    <option value="Boss">Boss</option>
+  </select>
+  <button id="oSave">进入工作台</button>
+</div></div>
+<div id="toast"></div>
+<script id="data" type="application/json">[{"id": "Dej1_QYhu_w", "tracker": "caroline.shloo 竞对", "competitor": "hitomigilliam", "caption": "Feeling the energy of BLUE… shades of INDIGO… building structure flowing with BLUE. @magnoliaplantation  and garden… creating an installation for ‘JOURNEY TO INDIGO’ . #structurebuilding #reusetoreducestructure #indigo #blue", "transcript": "I tried living back in white but I'm so blue I'd like to meet in the west, I don't know who you are But it's not my truth", "brk": "Hook类型: 视觉美学与情绪共鸣\n结构: 蓝调色彩视觉冲击 → 结构花艺制作过程 → 艺术装置成品展示\n为什么火: 极致的蓝调美学搭配大尺幅结构花艺，引发受众对高级艺术氛围的向往。\n改编角度: 展示Caroline在花园剪枝或用漂流木做结构花艺的过程，突出极简与高级感。", "my": "很多人以为，做插花一定要买很多昂贵的专业工具和进口花材。\n\n其实不用这样，因为这反而容易局限你的灵感。\n\n你看，真正好看的设计，往往只需要从自己花园剪下的枝叶开始。\n\n第一步，先去自家花园。剪几枝自然的枝叶，作为整个花艺的 solid structure。\n\n第二步，找找看家里的器皿。就像我最近，把收藏的玻璃器皿拿出来搭配，感觉完全不一样。\n\n第三步，试着用极简的方式去创作。不用塞得太满，留白也是一种呼吸。\n\n以前我总觉得，插花需要准备很多完美的材料，常常站在桌前不知道怎么开始。\n\n现在，只要看着花园里剪下的枝叶和手边的器皿，就能慢慢做出自己喜欢的作品。\n\n想学更多的插花小技巧，就直接私信我，或者Follow看更多日常分享。", "tags": "structurebuilding, reusetoreducestructure, indigo, blue", "bait": false, "type": "Video", "likes": 1124, "comments": 38, "er": 3.28, "followers": 35427, "date": "2026-10-16", "url": "https://www.instagram.com/p/Dej1_QYhu_w/", "video": true, "ratio": 0, "score": 3.49, "status": "未处理", "x": 4.4}, {"id": "DfIOxdlPMOM", "tracker": "caroline.shloo 竞对", "competitor": "hitomigilliam", "caption": "ALOHA from HAWAII!! I’m excited to INVITE YOU to the Hawaii Floriculture & Nursery Association FRESH LOOK 2026 WEBINAR on November 6th!! A wonderful collaboration between Hawaii’s dedicated flower growers and floral designers, coming together to share knowledge, creativity and inspiration through the extraordinary world of Hawaiian tropical flowers and foliage!\n\nThe webinar is an opportunity to experience the beauty of Hawaiian floriculture, discover new design possibilities and connect with the passionate people behind these exceptional flowers & foliage!\n\nCome be inspired by the SPIRIT OF ALOHA … and bring a little Hawaii into your own creative journey!! REGISTER NOW … click the LINK IN MY BIO!\n\n#FreshLook2026 #HFNA #HawaiianFlowers #HawaiianFlorals #FloralEducation FloralDesign CanadianFlorists TropicalFlowers", "transcript": "", "brk": "Hook类型: 身份共鸣\n结构: 异国风情大片展示 → 行业大咖发出诚挚邀请 → 号召点击主页链接报名\n为什么火: 利用夏威夷热带花材的视觉震撼度，配合官方活动背书，精准吸引花艺从业者\n改编角度: 结合Caroline在中国开封府的大型园林项目经验，推出独家花艺美学分享会或线上讲座邀请", "my": "你看一下自己剪枝的时候，是不是总觉得少了一点感觉。\n\n很多人以为，插花一定要去花店买那些很贵进口花，或者要学很多复杂的插花技巧。\n\n其实不是这样的，真正好看的花艺，往往就藏在你自家花园里。\n\n第一点，去你家花园剪几枝普通的枝叶。剪下来之后，修剪掉多余的杂枝，只留最自然的线条。这样能让你的插花看起来更有呼吸感，不用花一分钱。\n\n第二点，找一找你平时收藏的玻璃器皿。拿出来洗干净，把刚刚剪好的枝叶放进去。不同形状的器皿会碰撞出不一样的感觉，让家里多一点生活的温度。\n\n第三点，尝试用漂流木来做结构的支撑。在漂流木上面固定好你的枝叶，用最自然的状态来表达节日的氛围。这样做出来的作品，既稳固又很有设计感。\n\n以前你可能觉得插花很难，总是弄不出想要的样子，还花了很多冤枉钱去买花。\n\n用这种方法以后，你只需要在自家花园剪几枝叶子，配上自己收藏的器皿，就能做出很耐看的极简花艺。\n\n想学更多的花艺设计，就直接私信我。\n\nFollow 我的账号，看更多日常的插花小技巧。", "tags": "FreshLook2026, HFNA, HawaiianFlowers, HawaiianFlorals, FloralEducation", "bait": false, "type": "Video", "likes": 1200, "comments": 11, "er": 3.42, "followers": 35427, "date": "2026-10-30", "url": "https://www.instagram.com/p/DfIOxdlPMOM/", "video": true, "ratio": 0, "score": 3.48, "status": "未处理", "x": 4.4}, {"id": "Deni7CRhZcf", "tracker": "caroline.shloo 竞对", "competitor": "hitomigilliam", "caption": "JOURNEY TO INDIGO Art pieces are ready to install @magnoliaplantation and garden tomorrow for public viewing. Will be revealing the title and the artist’s statement soon. #magnoliaplantationandgardens #journeytoindigo #índigo #blueindigo", "transcript": "Don't nobody know my trouble for God. Don't nobody know my trouble for God. Oh, light in my trouble so hard, oh, light in my trouble so hard. Don't nobody know my trouble for God. Oh, light in my trouble so hard, oh, light in my trouble so hard. Don't nobody know my trouble for God. Don't nobody know my trouble for God.", "brk": "Hook类型: 身份共鸣\n结构: 展出巨型艺术装置 → 搭配沉郁英文老歌 → 留下悬念揭晓概念\n为什么火: 用极具艺术感的巨型项目全景搭配灵魂乐，营造出高级感与史诗感，瞬间拉满观众对艺术家的崇拜与好奇。\n改编角度: 拍你去年在中国开封府大型园林做花艺项目的幕后与成品，配上沉浸式剪辑，打造国际化大师人设。", "my": "你总觉得插花很难，其实只是没找对方向。\n\n很多人以为，学插花一定要买很多昂贵的进口花材。\n\n其实不是，从自家花园剪几枝普通的枝叶，也能做出很好看的设计。\n\n第一个方法，用漂流木做主结构。找一截漂流木立在中间，把枝叶顺着木头的线条插进去，这样整个作品就有了稳固的支撑，看起来非常自然。\n\n第二个方法，搭配收藏的玻璃器皿。不用买新的花瓶，把家里闲置的玻璃瓶找出来，插上几枝剪下来的花草，透明的质感会显得很有空间感。\n\n第三个方法，加入季节性的色彩。像圣诞节的时候，用传统的红色和绿色点缀在枝叶中间，就能表达出满满的节日氛围，这是一个很棒的自然庆祝方式。\n\n以前你可能不知道怎么把花园里的植物组合起来，看着乱糟糟的。\n\n现在你只要跟着这些结构去做，就能用身边的材料，做出很有设计感的作品。\n\n想学更多的插花小技巧就直接私信我，或者点个关注看更多内容。", "tags": "magnoliaplantationandgardens, journeytoindigo, índigo, blueindigo", "bait": false, "type": "Video", "likes": 430, "comments": 18, "er": 1.26, "followers": 35427, "date": "2026-10-18", "url": "https://www.instagram.com/p/Deni7CRhZcf/", "video": true, "ratio": 0, "score": 1.37, "status": "未处理", "x": 1.7}, {"id": "Dezq4Y7h0s5", "tracker": "caroline.shloo 竞对", "competitor": "tomasdebruyne", "caption": "DAY 1 - BEFORE THE MAGIC, THERE IS INTENTION.\n\nDay one. Sketches in hand. A vision in mind. A team moving with purpose.\n\nWhat may eventually appear effortless is the result of countless decisions, careful planning, creative dialogue and a shared commitment to excellence.\n\nEvery line has a reason. Every detail has a purpose. Every decision brings us closer to the experience we envision.\n\nBecause extraordinary experiences don’t begin with what we create.\n\nThey begin with how we think.\n\nA glimpse behind the scenes of our next international project.\n\nMore to come.\n\nVideo : @alex.mateiu \nVenue : @adotgnh \n#tomasdebruyne #adot #manishmalholtra #luxuryevents #DNAevents", "transcript": "If you have a passion, keep going. If you have a dream, believe in it. If you have a goal, go for it. If you have ambition, keep moving. If you fall, get back up. If you believe, don't stop. One more step, one more chance. Keep going, keep believing. Never give up. Your dream is waiting. Don't stop.", "brk": "Hook类型: 身份共鸣\n结构: 手稿与愿景展示 → 团队筹备过程 → 幕后思维理念揭秘\n为什么火: 展示大型高水准项目的幕后筹备与大师级思考过程，极具专业震撼力。\n改编角度: 拍Caroline在中国开封府等大型园林项目或结构花艺的幕后手稿与筹备过程，强调花艺背后的审美与结构思考。", "my": "如果你心里一直有对美的那份热忱，那就静下心来，把它做成一件作品。\n\n很多人以为，学插花一定要买很多昂贵的进口花材，或者去上很复杂的专业课程。\n\n其实不是这样的，真正耐看的花艺，往往只需要从你自家花园剪下的几枝绿叶开始。\n\n第一步，先去花园剪几枝不同姿态的枝叶。不用太完美，顺着它们原本生长的方向，去感受植物自然的线条。\n\n第二步，找一个你平时喜欢的玻璃器皿。就像我在家里收藏的那些旧器皿一样，把剪下来的枝叶简单组合，让它们在瓶口自然地呼吸。\n\n第三步，保持专注和耐心。花艺不是技巧的堆砌，而是你和自然的一次对话，慢慢调整每一枝的角度，直到你觉得舒服。\n\n以前你可能觉得插花很难，总是摆不出好看的造型。\n\n现在只要拿起剪刀，你会发现生活里的美其实一直都在。\n\n想学更多这样日常的极简花艺小技巧，就直接私信我，或者点个关注。", "tags": "tomasdebruyne, adot, manishmalholtra, luxuryevents, DNAevents", "bait": false, "type": "Video", "likes": 1817, "comments": 38, "er": 1.3, "followers": 142642, "date": "2026-10-22", "url": "https://www.instagram.com/p/Dezq4Y7h0s5/", "video": true, "ratio": 0, "score": 1.35, "status": "未处理", "x": 2.6}, {"id": "DehZQRHONzO", "tracker": "caroline.shloo 竞对", "competitor": "josephmassie", "caption": "This year, I’ve been busier than ever, but rather unfortunately, much has been the kind of work that must (contractually) be hidden from view … \n\nFor nearly a whole year, my team and I have been working away on three beautiful, creative, exciting projects, and in the next few months, I’ll be able to share so much more.\n\nBut first, this weekend to Ireland with @instituteofflowers and then next week to Mexico, with @flowerschoolmexico … (both for masterclasses, both of which are sold out, I believe). \n\nOnwards!", "transcript": "centered hello oh", "brk": "Hook类型: 身份共鸣\n结构: 忙碌现状 → 预告大项目 → 透露近期行程\n为什么火: 展示国际化教学与大型项目背后的稀缺感与专业度\n改编角度: 结合你开封府大型园林项目或国际授课经历，展示花艺师的高光幕后与专业度吸引学员", "my": "你们以为做花艺设计，一定要去买那些昂贵的进口花材吗？\n\n很多人觉得，只有花大钱买了一堆高级材料，才能做出好看的作品。\n\n其实不是这样的，真正好的花艺，是从身边的自然里面找灵感。\n\n今天教你三个日常花艺设计的小方法。\n\n第一个方法，用自家花园剪下的枝叶做起点。\n你可以在后院修剪一些自然的枝条，作为整个作品的基础线条。\n这样做不仅完全不用花钱，还能让作品更有呼吸感。\n\n第二个方法，翻一翻你平时收藏的玻璃器皿。\n把家里那些普通的杯子或者花瓶拿出来，洗干净配合花园里的剪枝。\n花一点时间搭配一下，你会发现普通器皿也能做得很精致。\n\n第三个方法，尝试用漂流木或者粗树枝来做结构。\n找一段漂流木作为主支架，把花材和叶子慢慢编织进去。\n这种结构花艺不需要太多花朵，就能呈现出很特别的空间感。\n\n以前我总是觉得，做花艺项目必须要用最复杂的材料和最贵的道具。\n\n后来我发现，只要静下心来看着手里的材料，极简的线条和自然的质感反而最打动人。\n\n如果你也想学这种自然风格的极简花艺，随时可以私信联系我。\n\nA celebration of nature and the magic of Christmas.", "tags": "", "bait": false, "type": "Video", "likes": 2191, "comments": 44, "er": 1.27, "followers": 176247, "date": "2026-10-15", "url": "https://www.instagram.com/p/DehZQRHONzO/", "video": true, "ratio": 0, "score": 1.32, "status": "未处理", "x": 3.3}, {"id": "DfNJ7lfuynG", "tracker": "caroline.shloo 竞对", "competitor": "josephmassie", "caption": "An older design of mine, but one I return to every year.\n\nThere’s something about the combination of hanging Amaranthus and Vienna Copper chrysanthemums that feels so inherently autumnal. The richness of the brown tones, the contrast of the white pumpkins, and the simplicity of the composition.\n\nCreated using chicken wire in bowls, allowing the Amaranthus to cascade naturally and the material to do the talking.\n\nA quietly beautiful celebration of the season. 🍂", "transcript": "Thank you.", "brk": "Hook类型: 展示成果\n结构: 经典旧作回顾 → 核心材质解析（垂挂反枝苋与铜色菊花） → 极简结构手法（铁丝网与碗）\n为什么火: 极致的高级秋日美学与大师级自然垂坠感的视觉冲击，引发同行与爱好者共鸣\n改编角度: 结合Caroline的花园剪枝与极简器皿，拆解这件旧作的结构手法，教华人学员如何在家复刻同款秋日高级感", "my": "很多朋友问我，怎么做出那种有呼吸感的作品。\n\n大家总以为，插花一定要去花店买很多名贵的花材，还要复杂的工具才能搭得好看。\n\n其实真的不用，你看我平时做花艺，很多材料就在自己的花园里剪下来。\n\n第一点，多用自家花园剪下的枝叶。修剪一些自然的树枝或花草，配上家里收藏的玻璃器皿，天然的线条就会很好看。\n\n第二点，尝试做结构花艺。你可以用漂流木或者基础的网架来做主结构，让整个作品有支撑，也有了耐看的感觉。\n\n第三点，保持极简的构图。不需要把花塞得满满的，留出一些空间，让花材本身的姿态去表达。\n\n以前我总觉得要准备很多东西才能开始，作品看起来总是很满、很乱。\n\n现在我学会了让材料自己说话，用简单的枝叶和器皿，就能做出自己喜欢的自然状态。\n\n想学做花艺就私信我，我来带你一起做，我们主页看更多插花小技巧。", "tags": "", "bait": false, "type": "Video", "likes": 1393, "comments": 20, "er": 0.8, "followers": 176247, "date": "2026-11-01", "url": "https://www.instagram.com/p/DfNJ7lfuynG/", "video": true, "ratio": 0, "score": 0.82, "status": "未处理", "x": 2.0}, {"id": "DeZhpasIKEJ", "tracker": "caroline.shloo 竞对", "competitor": "josephmassie", "caption": "The devil is in the detail. \n\nFind this lesson, on crafting floral sculptures, only within @theflowerclass membership.", "transcript": "", "brk": "", "my": "很多人以为做好花艺，非得买一堆昂贵的进口花材。\n其实你越是这样想，越容易把家里花园剪下的枝叶全浪费掉。\n真正让花艺有高级感的，往往不是花有多贵，而是枝条的结构。\n今天分享三个不用花大钱，也能做出结构花艺的方法。\n第一个方法，用自家花园剪下的枝叶做基础。\n你可以在修剪花草的时候，把那些稍微有点弯曲的枝条留下来。\n把这些枝条交叉固定，就能搭出一个稳固的骨架。\n这样做出来的花艺，既自然又有线条感，完全不用买花泥。\n第二个方法，搭配家里收藏的玻璃器皿。\n很多人买回来的花器总是千篇一律，其实你可以翻翻家里的柜子。\n找两件最近刚发现的旧玻璃瓶，高低错落着摆放。\n透明的玻璃能看清里面的枝干，整个画面立刻就有了呼吸感。\n第三个方法，用漂流木做主结构。\n如果你去海边或者公园散步，看到好看的漂流木可以捡回来。\n用漂流木作为整个作品的坚固支撑，再把传统的节庆颜色和饰品穿插进去。\n这样不仅有节日的气氛，还能保留大自然原本的野趣。\n以前我总是为找不到合适的商业花器发愁，看到什么都想买新的。\n学会用身边的材料和结构之后，反而更能静下心来感受植物本身的线条。\n如果你也想学这种极简和结构的插花技巧，现在就私信我。\n想学就DM我，follow看更多插花小技巧。", "tags": "", "bait": false, "type": "Video", "likes": 1383, "comments": 13, "er": 0.79, "followers": 176247, "date": "2026-10-12", "url": "https://www.instagram.com/p/DeZhpasIKEJ/", "video": true, "ratio": 0, "score": 0.81, "status": "未处理", "x": 2.0}, {"id": "DeuibiMPCEP", "tracker": "caroline.shloo 竞对", "competitor": "hitomigilliam", "caption": "BLUE CHRYSALIS… Just completed the installation of ‘Blue Chrysalis’ in the lowlands of South Carolina @magnoliaplantation and botanical garden in Charleston. It’s part of the outdoor art installation for JOURNEY TO INDIGO exhibit, open to the public, running through November. ‘Blue Chrysalis’ is first, a color montage of Indigo Blues… the variation in the color intensity from turquoise to sapphire to Indigo to Midnight Blue… it’s a fiber art tapestry in BLUE. These cocoons when they transform into butterflies reveal stories of its origin…the art of INDIGO, the botanical dyeing process brought from Africa through the slave trade… it is part of the history of Magnolia Plantation & Garden, spoken of everyday at the garden tour. The value of Indigo Art continues to bring deeper understanding of human and cultural conditions… the storytelling that makes INDIGO a cross section of botany and art… and a deeper appreciation of INDIGO history and its origin. Thanks to Jim Martin, the director of", "transcript": "I'm in the mood of life Yeah I'm in the mood of life Yeah Yeah Yeah Yeah Yeah Oh, I wish I had been put on court with them I've been put on the road for a new sun Baby, I feel your love in me I'm already in my family A night of love I'm a tyrant, a movie that goes up I remember We're children We're always the name of the sun", "brk": "Hook类型: 展示成果\n结构: 现场实景全貌展示 → 局部细节特写 → 阐述创作背后的文化历史故事\n为什么火: 大型户外地景艺术视觉震撼，结合深厚历史文化叙事提升了作品格调。\n改编角度: 秀出你在中国开封府等大型园林做花艺项目的幕后与成品，展示极简与结构花艺的东方美学。", "my": "看着自家花园剪下的枝叶，你是不是不知道怎么摆才好看。\n\n很多人以为，插花一定要去花店买昂贵的进口花材。\n\n其实不是，只要花点心思观察，身边随手可得的材料也能做出好看的设计。\n\n第一，试试用花园里剪下的枝叶做基础。因为这些植物带着自然的形态，不需要复杂的技巧就能呈现出层次感。只要修剪掉多余的杂叶，顺着枝条原本的生长方向插入容器，就能让整个作品看起来很生动。\n\n第二，找出家里收藏的玻璃器皿来搭配。因为不同形状的器皿能带出不一样的视觉效果，不管是透明的还是有颜色的，都能和植物完美融合。只要把剪好的枝叶放进去，调整一下高低错落，就能完成一个极简的日常花艺。\n\n第三，用漂流木来做大型结构的支撑。因为漂流木有着独特的线条和质感，能撑起整个作品的骨架。只要把传统节庆的色彩和饰品编织在木头结构里，就能表达出温暖和节日的氛围，这也是一种庆祝自然的方式。\n\n以前你想在家摆放好看的植物，总是随手插在瓶子里觉得很凌乱。\n\n现在学会这些结构和搭配的方法，你也能随时用手边的材料，做出让自己心情变好的花艺作品。\n\n如果你也想学，就直接发信息联络我，我们一起来探索花艺的小技巧。", "tags": "magnoliaplantation, índigo, indigoblue, fiberart, yarn", "bait": false, "type": "Video", "likes": 231, "comments": 16, "er": 0.7, "followers": 35427, "date": "2026-10-20", "url": "https://www.instagram.com/p/DeuibiMPCEP/", "video": true, "ratio": 0, "score": 0.79, "status": "未处理", "x": 1.0}, {"id": "DgVYgwrIDxW", "tracker": "caroline.shloo 竞对", "competitor": "josephmassie", "caption": "The Flower Class sale is ending shortly - please don’t miss out. \n\nLink in bio ✨💫", "transcript": "Thank you for watching!", "brk": "Hook类型: 成果展示\n结构: 惊艳花艺作品特写 → 课程倒计时销售口令\n为什么火: 用极具美感的结构花艺视觉瞬间抓住眼球，制造稀缺感促进转化\n改编角度: 展示Caroline的花园极简或漂流木结构花艺，结合限时课程招募吸引对艺术有兴趣的华人学员", "my": "你看这瓶自家花园剪下来的枝叶，其实不需要花大钱买进口花材。\n\n很多人以为学插花一定要买很多高级花器和昂贵材料，还要去上好几年的专业课。\n\n其实不是这样的，真正好看的花艺设计，是从身边随手可得的自然素材开始的。\n\n第一步，多用自家花园剪下的枝叶。从修剪花草开始，你会发现植物自然的线条，这比买来的现成花材更有生命力。\n\n第二步，翻出你收藏的玻璃器皿。找两个平时放在柜子里的旧杯子或瓶子，把简单的枝叶插进去，就有意想不到的美感。\n\n第三步，尝试用漂流木做主结构。找一块漂流木当成底座，把传统的花材和节日饰品编织进去，就能做出很有层次感的结构花艺。\n\n以前我总是觉得花艺很难，家里也只有普通的瓶子，不知道怎么搭配才好看。\n\n懂得用结构花艺和身边的素材之后，现在只要随手剪几枝花草，就能做出让自己平静的设计。\n\n想学极简花艺和结构花艺就直接私信我，我会带你慢慢发掘自然的乐趣。", "tags": "", "bait": false, "type": "Video", "likes": 1305, "comments": 25, "er": 0.75, "followers": 176247, "date": "2026-11-29", "url": "https://www.instagram.com/p/DgVYgwrIDxW/", "video": true, "ratio": 0, "score": 0.78, "status": "未处理", "x": 1.9}, {"id": "DfLRj-7Bctm", "tracker": "caroline.shloo 竞对", "competitor": "hitomigilliam", "caption": "@9diseno CATRINA workshop is completed… thank you to @leticia_baeza_aifd  and a wonderful team of teachers for staging this class. Now it’s time for makeup, photo and celebration… it’s about to begin. What a wonderful atmosphere to enjoy the joy of flower artistry here in Mexico on this very special weekend!! #catrina #catrinamakeup💀🌺 #flowercrown #reusetoreducestructure #diademuertosméxico", "transcript": "", "brk": "Hook类型: 展示成果\n结构: 活动现场回顾 → 感谢团队与老师 → 预告成果与庆祝\n为什么火: 大型结构花艺项目的幕后花絮自带视觉冲击与异国文化氛围\n改编角度: 结合Caroline在开封府的大型园林花艺项目，用幕后花絮与成品对比吸引华人学员", "my": "家里花园剪下的枝叶，其实就能做出很好看的极简花艺。\n\n很多人以为，插花一定要买很多昂贵的进口花材，还要有很专业的插花基础，才能摆出好看的造型。\n\n其实并不是这样，真正好看的设计，往往是用身边的材料，加上合适的结构来完成的。\n\n第一步，用自家花园剪下来的枝叶，或者几根简单的漂流木，先搭出一个稳固的结构，这是整个作品的骨架。\n\n第二步，找几个自己平时收藏的玻璃器皿，不用买新的，把刚刚准备好的枝叶和花材放进去，高低错落着搭配。\n\n第三步，加入一些传统节日的小装饰，或者根据当时的节庆气氛来调整，让整个作品呈现出温暖和自然的流动感。\n\n以前看着别人做得很漂亮的花艺，自己坐在那里不知道该怎么下手，总觉得少了一些感觉。\n\n按照这个方法试过几次之后，慢慢就能用手边的旧器皿和花园里的植物，做出自己很喜欢的作品。\n\n想学更多插花小技巧就直接私信我，也可以先点个关注看更多日常分享。", "tags": "catrina, catrinamakeup, flowercrown, reusetoreducestructure, diademuertosméxico", "bait": false, "type": "Video", "likes": 151, "comments": 22, "er": 0.49, "followers": 35427, "date": "2026-10-31", "url": "https://www.instagram.com/p/DfLRj-7Bctm/", "video": true, "ratio": 0, "score": 0.61, "status": "未处理", "x": 0.8}, {"id": "DgSxN1Io5yY", "tracker": "caroline.shloo 竞对", "competitor": "josephmassie", "caption": "There is a certain beauty in the garden at this time of year. November has a way of stripping everything back, revealing the extraordinary in the seemingly ordinary. The faded stems, the sculptural silhouettes, the delicate architecture of the garden becomes visible — including one of my absolute favourites, allium seed heads. Nature’s little masterpieces, surely appreciated beyond those of us who are devoted allium aficionados!\n\nIf, like me, you find yourself rather enamoured with these extraordinary little seed heads, then this design is very much for you. We’re celebrating the humble allium, transforming those beautiful spent flower heads into a wonderfully sculptural festive wreath. A simple copper ring, a little chicken wire, some hot glue and, of course, a generous sprinkling of festive imagination.\n\nA reminder that beautiful floral design isn’t always about abundance. Sometimes it’s about seeing the beauty in what remains, and finding something rather wonderful in the things we ", "transcript": "", "brk": "Hook类型: 身份共鸣\n结构: 发现季节之美 → 变废为宝创作 → 顺势推出限时优惠\n为什么火: 用诗意文案捕捉季节枯萎的美感，击中手作爱好者追求独特审美的心理。\n改编角度: 用自家花园枯枝做极简结构花艺，吸引热爱艺术的华人学员报名课程。", "my": "花园里的枝叶，其实每天都在变化。\n\n很多人以为，插花一定要去花店买那些最贵、最完美的进口花材。\n\n其实不用。\n\n今天我们用从自家花园剪下来的枝叶，加上最近在收藏里发现的两只玻璃器皿，就能做出一个极简的花艺设计。\n\n第一个方法，从自家花园开始。你可以剪下几枝普通的枝条，它们自然的弯曲和形态，就是最好的设计基础。不用刻意修剪，顺着植物原本的样子来，整个作品就会有一种呼吸感。\n\n第二个方法，挑选合适的容器。不用买新的，看看你平时收集的玻璃器皿，不管是老式的水杯还是简单的玻璃瓶，配上花园里的绿植，就会有一种很安静的美。\n\n第三个方法，保持极简的结构。花艺不是把花堆满，而是留出空间。让每一枝花都有自己的位置，作品自然就有了呼吸和层次。\n\n以前你可能觉得，学插花很复杂，要准备很多专业的工具，买很贵的材料。\n\n现在，你只需要走进自己的花园，看看手边的剪刀和器皿，就能开始动手。\n\n如果你也想试试这种慢下来、贴近自然的花艺设计，想学的话就 DM 我，顺便 follow 看更多插花小技巧。", "tags": "TheFlowerClass, FloralArtistry, AlliumWreath, AlliumAficionado", "bait": false, "type": "Video", "likes": 947, "comments": 25, "er": 0.55, "followers": 176247, "date": "2026-11-28", "url": "https://www.instagram.com/p/DgSxN1Io5yY/", "video": true, "ratio": 0, "score": 0.58, "status": "未处理", "x": 1.4}, {"id": "DfEEcMEhN_7", "tracker": "caroline.shloo 竞对", "competitor": "hitomigilliam", "caption": "Arrived today @9diseno , a wonderful school in Mexico City led by @leticia_baeza_aifd and a team of amazing teachers. Beautiful classrooms, indoor and out with ever present inspiration of NATURE surrounding the buildings. Several classes in session through the day today, with additional activities getting ready for the 10th Anniversary of the school to be celebrated this week. Excited to be teaching during this festivity in conjunction with CATRINAS  Day of the Dead holiday. Watch for more pics coming up!!! #catrinas #diseño9 #flowercrowns #installations #structurebuilding", "transcript": "... Tous à l'heure, le nuit, tombe tant et bras Les vols tel au mi, t'empart de là-bas C'est vrai, j'ai envie, mais ce sang je ne deviens pas Le soleil de nuit, il n'attend pas Je suis là-bas Là-bas, la fin, je m'en ai bien ... Non, ne me nevoies, mais si je ne veux pas, je vais Je ne peux pas, je suis là-bas Je ne veux pas, je suis là-bas Je ne veux pas, je suis là-bas Amaricà, ça t'a starré mon immane Stavorella, chavarimalla, amaricalla Lutafagua, stavorella, chavarimalla, amaricalla Norma, chavarimalla", "brk": "Hook类型: 身份共鸣\n结构: 抵达海外学校 → 参观教室与自然环境 → 预告节庆大型花艺教学\n为什么火: 展现国际花艺师的游学交流与大型活动幕后，满足受众对高端花艺圈的好奇心\n改编角度: 结合Caroline去中国开封府大型园林做项目的经历，展示国际化花艺设计的幕后花絮与审美高度", "my": "今天，我们来看看花艺。\n\n很多人以为，插花一定要买很多昂贵的进口花材。\n\n其实不是，真正的插花，从你家花园剪下的枝叶就能开始。\n\n我们来看第一个方法，用自家花园修剪下来的枝叶，搭配最近收藏的普通玻璃器皿，就能做出极简的花艺设计。这样做既自然又环保，不需要花很多钱买材料，做完家里会多出一份安静的美感。\n\n第二个方法，用漂流木做 solid structure，也就是结构的主体，再把传统的圣诞花色和装饰编织进去。这样做能让花艺作品非常有支撑力，不用担心容易散掉，呈现出 warmth 和 festive vibes。\n\n第三个方法，回想去年九月在中国开封府的那个大项目，在一个 massive 的中式园林里面，周围有传统建筑和石刻书法。在这种环境中做花艺，能把自然的线条和经典的人文融合在一起，让整个作品充满故事感。\n\n以前大家插花总是觉得材料不够多、器皿不够高级。\n现在只要拿起花园里的枝条和手边的玻璃瓶，就能做出属于自己的作品。\n\n想学更多插花小技巧就 DM 我，follow 看更多内容。", "tags": "catrinas, diseño9, flowercrowns, installations, structurebuilding", "bait": false, "type": "Video", "likes": 151, "comments": 17, "er": 0.47, "followers": 35427, "date": "2026-10-29", "url": "https://www.instagram.com/p/DfEEcMEhN_7/", "video": true, "ratio": 0, "score": 0.57, "status": "未处理", "x": 0.7}, {"id": "Df__SXSPpJS", "tracker": "caroline.shloo 竞对", "competitor": "tomasdebruyne", "caption": "When your client loves amethyst, flowers alone are not enough.\n\nWe take inspiration further, exploring the relationship between nature, minerals, colour and form.\n\nBecause great design isn’t just about what we create. It’s about understanding what makes it meaningful.  A special thanks for the collaboration with  @sumantjayakrishnandesign .  #tomasdebruyne #indianwedding #dnaevents", "transcript": "", "brk": "Hook类型: 身份共鸣\n结构: 客户特殊需求 → 设计灵感转化 → 交付深度美学价值\n为什么火: 打破常规送花局限，用紫水晶与花艺结合展示大师级审美与高端定制能力。\n改编角度: 结合Caroline的结构花艺，展示如何用花园材料或漂流木等异材质，为学员或客户定制有故事的极简花艺。", "my": "当客人喜欢紫水晶的时候，单纯只用花朵其实并不够。\n\n很多人以为插花就是把买来的花全部塞进花瓶里，只要颜色搭配好看就行。\n\n其实不是，真正的好设计不是只看表面。\n\n第一点，试着用自家花园剪下的枝叶来做创作。从修剪开始感受植物本身的线条，让每一个枝条都有它自己的方向。\n\n第二点，找一找家里收藏的玻璃器皿。把不同形状的玻璃和植物组合在一起，你会发现简单的枝叶也能有很好的质感。\n\n第三点，尝试用漂流木来做花艺的主结构。用自然的东西当支撑，把传统的颜色和装饰编织在里面，做出温暖和节日的感觉。\n\n以前我总是不知道怎么开始，看着花园里的植物觉得很凌乱，不知道怎么把它们放进作品里。\n\n用对了方法以后，我开始学会观察自然，用手边的材料就能做出有结构感的作品，每次创作都觉得很平静。\n\n想学就发私信联系我，记得关注我看更多插花小技巧。", "tags": "tomasdebruyne, indianwedding, dnaevents", "bait": false, "type": "Video", "likes": 710, "comments": 35, "er": 0.52, "followers": 142642, "date": "2026-11-21", "url": "https://www.instagram.com/p/Df__SXSPpJS/", "video": true, "ratio": 0, "score": 0.57, "status": "未处理", "x": 1.1}, {"id": "DgLMr8rvToj", "tracker": "caroline.shloo 竞对", "competitor": "hitomigilliam", "caption": "Discover the creative possibilities of Hawaii-grown flowers & foliage!\n\nTheir incredible diversity of unique forms, vibrant colours, and wide range of beautiful textures help me bring an exciting dimension to my own floral designs. Their versatility offers endless opportunities to explore new design concepts, create powerful visual statements, and bring a WOW factor to your work!\n\nFor my fellow Canadian floral designers, I encourage you to explore the incredible diversity of flowers and foliage grown by Hawaii’s wonderful farmers and discover how you can incorporate more of these beautiful botanicals into your own creative work.\n\nVisit hawaiineotropica.com/hfna-canada to discover ways to source and bring these beautiful Hawaii-grown tropicals to Canada!\n\n#HawaiiGrown #HawaiianFlowers #HawaiianTropicals #HawaiiNeotropica #CanadianFlorists", "transcript": "One of the things that I love the most about working with Hawaiian flowers and foliage is their incredible diversity of unique forms, color, and many textures that they can bring to my designs. From the bold and sculptural beauty of tropical flowers to the fascinating shapes and textures of Hawaiian foliage, these extraordinary botanicals offer endless possibilities for creative floral design. For me, Hawaiian florals are more than just beautiful flowers. They are an opportunity to explore new design ideas, create exciting combinations, and bring a little piece of Hawaii's natural beauty into floral art history. I have wonderful news for my fellow Canadian friends and florists. You can now get your hands on these beautiful Hawaiian products today. Just visit the link below and learn more about getting a box of beautiful Hawaiian grown products today.", "brk": "Hook类型: 展示成果\n结构: 欣赏独特花材 → 讲解设计灵感 → 引导获取渠道\n为什么火: 展示了罕见花材的独特美感与质感，激发了花艺师的创作欲\n改编角度: 结合Caroline的极简与结构花艺，展示如何用自家花园剪下的枝叶和独特器皿做出高级感", "my": "很多人觉得，插花一定要去买很多昂贵的进口花材。\n\n其实大家常常以为，只有花店里那些整齐划一的花，才能做出好看的设计。\n\n只要换个思路，其实自家花园剪下来的枝叶，就能做出很有质感的作品。\n\n今天分享三个在家也能做极简花艺的方法。\n\n第一个方法，用自家花园的枝叶做基础。\n\n我们平时可以在院子里修剪一些枝条，不需要买很多昂贵的配花。\n\n这样不仅环保，还可以根据当季的植物，做出很自然的线条感。\n\n做完之后，你会发现原来大自然本身，就是最好的设计素材。\n\n第二个方法，搭配自己收藏的玻璃器皿。\n\n很多人家里都有几个闲置的玻璃瓶，一直放在柜子里没有用。\n\n我们可以把它们找出来，擦干净，用来插刚刚剪下来的枝叶。\n\n这样不仅能让旧物重新发挥作用，还能给家里添一份生活的气息。\n\n做完之后，你会看到简单的器皿和植物搭配在一起，有一种很安静的美感。\n\n第三个方法，尝试用漂流木做结构花艺。\n\n如果去海边散步，看见好看的漂流木，可以捡几块带回家清洗干净。\n\n用漂流木作为整个作品的固定的支架，再把花材顺着木头的纹理插进去。\n\n这样可以让平面的插花变成立体的雕塑，整个造型会变得很有力量感。\n\n做完之后，你会感受到一种融合了自然和设计的独特节日氛围。\n\n以前我总觉得插花很复杂，要准备很多工具和繁琐的步骤。\n\n后来学会用身边的材料和简单的结构，反而更能做出自己喜欢的感觉。\n\n如果你也对插花有兴趣，想学更多这样的小技巧，欢迎私信我。\n\n随手记录生活里的花艺设计，follow 看更多插花小技巧。", "tags": "HawaiiGrown, HawaiianFlowers, HawaiianTropicals, HawaiiNeotropica, CanadianFlorists", "bait": false, "type": "Video", "likes": 160, "comments": 4, "er": 0.46, "followers": 35427, "date": "2026-11-25", "url": "https://www.instagram.com/p/DgLMr8rvToj/", "video": true, "ratio": 0, "score": 0.49, "status": "未处理", "x": 0.6}, {"id": "De445AjSxIC", "tracker": "caroline.shloo 竞对", "competitor": "tomasdebruyne", "caption": "DAY 3 - THE VISION TAKES SHAPE\n\nAn environment does not become memorable by simply adding more.\n\nIt happens when colour responds to architecture.\nWhen flowers guide the eye.\nWhen scale creates emotion.\nWhen thousands of individual elements begin to speak as one.\n\nToday, the installation found its rhythm.\n\nTomorrow, the final transformation , when the work is no longer something to observe, but something to enter, feel and remember.\n\nThe final chapter follows tomorrow.\nVideo by @helloalexander \n#FloralScenography #LuxuryEvents #ADOT #manishmalholtra #DNAevents", "transcript": "Not yet I can see you changing Slowly Do you feel it too?", "brk": "Hook类型: 悬念与沉浸式审美\n结构: 现场建造片段 → 核心美学哲学独白 → 预告明日最终成果\n为什么火: 用大师级的视觉震撼配合诗意文案，营造出高级奢侈感和强烈期待值\n改编角度: 结合Caroline开封府大型园林项目，用镜头记录结构花艺从无到有的过程，吸引追求美学质感的华人学员", "my": "你看过那些让人一眼记住的空间吗，它们从来不是靠堆砌花材。\n\n很多人以为，插花就是把好看的花密密麻麻插满花瓶，或者买一堆昂贵的装饰来填满角落。\n\n其实真正让空间有呼吸感的，是让色彩去回应建筑的线条。\n\n今天我用花园剪下的枝叶，配上最近收藏的透明玻璃器皿，做了一个极简的插花设计。\n\n第一步，先从修剪花园里的枝叶开始。\n\n不用买太多名贵的品种，顺着植物原本的形态去感受它的走向。\n\n这样做不仅能让花枝保持自然的舒展，还能让整个作品呈现出安静的极简美感。\n\n第二步，挑选合适的玻璃器皿来承载。\n\n把刚从收藏里拿出来的玻璃器皿擦干净，注入清水。\n\n器皿的质感要和植物的枝条互相呼应，让光线能穿透过去。\n\n这样做能让简单的枝叶多一层通透的层次，看起来更有生活的气息。\n\n第三步，试着在家里动手搭出一个结构花艺。\n\n就像之前在开封府的大型园林里做项目那样，先用漂流木或者粗枝大叶搭出坚固的骨架。\n\n然后把传统的色彩和饰品慢慢编织进去。\n\n这样做能让整个作品既有自然的质感，又带着一点温暖的节庆氛围。\n\n如果你也喜欢这种从自然里找灵感、慢慢安静下来的插花过程。\n\n想学就直接私信我，或者点个关注看更多日常的插花小技巧。", "tags": "FloralScenography, LuxuryEvents, ADOT, manishmalholtra, DNAevents", "bait": false, "type": "Video", "likes": 578, "comments": 26, "er": 0.42, "followers": 142642, "date": "2026-10-24", "url": "https://www.instagram.com/p/De445AjSxIC/", "video": true, "ratio": 0, "score": 0.46, "status": "未处理", "x": 0.9}, {"id": "DfclhkTOo4R", "tracker": "caroline.shloo 竞对", "competitor": "josephmassie", "caption": "Want your bouquets to look bigger, airier and more effortlessly beautiful… without adding more flowers?\n\nHere’s one of my favourite floral design hacks, and it’s all about using an unexpected botanical material to completely transform your bouquet!\n\nMeet dried Salim. This wonderful material can be twisted into a loose, natural framework that makes hand-tying so much easier while creating beautiful pockets of negative space between your blooms.\n\nThe result? Bouquets that feel lighter, more expansive, more organic and full of that magical, effortlessly gathered look.\n\nIt’s such a simple technique, but the difference it can make to your floral designs is incredible.\n\nAnd the best bit? You can source dried Salim from most flower wholesalers.\n\nThis is just a little insight into my Everyday Elevated Masterclass inside Flower Class, where I share techniques to help you elevate your floral design skills and create arrangements with more confidence, creativity and impact.\n\nWant to learn more? H", "transcript": "Dime, dime, a tu aloca tu cariño", "brk": "Hook类型: 痛点直击+技巧分享\n结构: 提出不用加花却能让花束变大的痛点 → 揭晓秘密材料与结构技巧 → 引导了解完整大师课\n为什么火: 戳中花艺爱好者想让作品显高级但不想增加成本的痛点，干货技巧实用且视觉对比强烈。\n改编角度: 结合Caroline的极简与结构花艺特色，分享如何用花园剪下的枝叶或漂流木打造空气感空间。", "my": "想让你的花艺作品看起来更轻盈、更有空气感，其实不用一直拼命往里面加花。\n\n很多人以为，花束要显大就得买更多花，或者把花枝扎得死死的才稳当。\n\n其实不是这样的，真正让花束有呼吸感的方法，在于学会用结构来支撑。\n\n第一招，在家里修剪花园枝叶的时候，试着用这些修剪下来的枝条来打底，先编织出一个简单的支撑结构，让花枝顺着这个自然的骨架站立，中间留出好看的空白。\n\n第二招，像我平时收集的那些老玻璃器皿，或者用漂流木来做主结构，把传统的花材和枝叶交织在里面，不仅插花的时候更容易固定，还能让整个作品呈现出那种自然生长的状态。\n\n第三招，试着去观察身边的植物线条，把不同形态的枝叶和花朵组合在一起，不用刻意追求对称，顺着它们原本的姿态去调整，出来的感觉就会完全不一样。\n\n以前你可能觉得插花很难抓到那个随性的美感，总是把花塞得满满当当却显得沉重。\n\n学会用结构和天然材料之后，你就能随手做出那种充满呼吸感、仿佛刚从花园里剪下来的自然花艺作品。\n\n想学更多这样实用的插花小技巧，就直接私信我，顺便follow看更多日常分享。", "tags": "FloralDesign, FloristTips, FlowerArranging, FloralDesignTechniques, FloristryEducation", "bait": false, "type": "Video", "likes": 767, "comments": 10, "er": 0.44, "followers": 176247, "date": "2026-11-07", "url": "https://www.instagram.com/p/DfclhkTOo4R/", "video": true, "ratio": 0, "score": 0.45, "status": "未处理", "x": 1.1}, {"id": "Df7l3vxuMvC", "tracker": "caroline.shloo 竞对", "competitor": "josephmassie", "caption": "One of those wonderfully simple techniques that makes a world of difference.\n\nThe interconnected wire technique is, quite simply, a handmade chicken wire framework, created using just 12 good-quality floristry stub wires and a few minutes of your time.\n\nThe result? A beautifully supportive, hand-tied structure that allows us to work with greater transparency, more considered negative space and a wonderful sense of freedom when placing our flowers.\n\nPerfect for bridal bouquets, hand-tied gift bouquets, competition work, exhibitions or any floral design that deserves something a little more special.\n\nIt’s affordable, wonderfully practical and can be prepared well in advance. A little technique that offers so much in return.\n\nIt’s one of my absolute favourites, and a lovely reminder that sometimes the most beautiful results begin with the simplest of preparations.\n\nYou can find this lesson, alongside so many more, inside Flower Class, which is currently on sale.\n\nDiscover more via the lin", "transcript": "", "brk": "Hook类型: 痛点直击/极简技巧\n结构: 痛点引入 → 手作技巧展示 → 效果与应用场景 → 课程引导\n为什么火: 用极低成本的自制支架解决了花艺师插花凌乱、缺乏通透感的痛点\n改编角度: 结合你自家花园的枝叶或结构花艺，展示如何用简单铁丝网或漂流木做出高级通透感", "my": "你总是觉得家里剪下来的花不好看，其实只是少了一个简单的结构。\n\n很多人以为插花需要买很多专业花泥，或者花很多钱去上课。\n\n其实根本不用这样，只要学会自己做支架，花自然就会立起来。\n\n今天教你三个日常插花的小技巧。\n\n第一个，用自家花园剪下来的枝叶做支撑。\n\n不用花钱买材料，把修剪下来的枝条交叉固定在瓶子里。\n\n这样花枝就不会东倒西歪，能稳稳地立住。\n\n第二个，搭配家里收藏的玻璃器皿。\n\n找两只平时用的玻璃杯，高低错落摆放。\n\n让不同高度的枝叶互相呼应，画面就会有层次感。\n\n第三个，尝试极简的结构花艺。\n\n只用少量的花材，留出大面积的空白。\n\n让每一朵花都有呼吸的空间，呈现出自然的状态。\n\n以前你可能随便把花插进瓶子，最后总是乱糟糟的没有美感。\n\n学会用结构来支撑之后，哪怕只是几枝普通的绿植，也能摆出好看的样子。\n\n如果你也想学更多这样的插花小技巧，随时发私信联系我。\n\nA celebration of nature and the magic of Christmas.", "tags": "", "bait": false, "type": "Video", "likes": 690, "comments": 11, "er": 0.4, "followers": 176247, "date": "2026-11-19", "url": "https://www.instagram.com/p/Df7l3vxuMvC/", "video": true, "ratio": 0, "score": 0.41, "status": "未处理", "x": 1.0}, {"id": "De7JqBEK89i", "tracker": "caroline.shloo 竞对", "competitor": "josephmassie", "caption": "Black cabbage and black cosmos. Perfect for spooky season. 🖤👻✨", "transcript": "", "brk": "Hook类型: 视觉奇观与季节反差结合\n结构: 罕见黑系植物展示 → 节庆氛围拉满 → 激发审美共鸣\n为什么火: 用黑椰菜和黑波斯菊碰撞出暗黑美学，高度契合特定节日情绪\n改编角度: 拍Caroline自家花园剪下的极简黑系枝叶，配收藏的玻璃器皿，做高级感暗黑花艺", "my": "今天家里花园剪下的黑羽甘蓝，配上深色的大波斯菊，呈现出一种沉静的美感。\n\n很多人以为，要做出一盆好看的花艺，一定要去买很贵的进口花材，或者必须要有专业的插花工具。\n\n其实不是这样的，真正让花艺有生命力的，往往是你身边随手可得的自然材料。\n\n第一个方法，用自家花园剪下来的枝叶来做基础。在院子里走走，那些自然生长的枝条，有着市面上买不到的独特线条感。\n\n第二个方法，搭配你平时收藏的玻璃器皿。不管是家里用旧的玻璃瓶，还是最近刚发现的简单器皿，都能让花材呈现出不一样的质感。\n\n第三个方法，把不同深浅的植物层次交织在一起。不需要复杂的技巧，顺着植物原本的形态去组合，就能表达出你想要的感觉。\n\n以前自己面对一堆花材的时候，常常不知道从何下手，总觉得少了一点专业的感觉。\n\n后来学会用极简的方式去看待每一枝花，跟着自然的感觉走，插花变成了一件让人很平静的事情。\n\n如果你也对花艺有兴趣，想学习更多这样的插花小技巧，随时可以私信联系我。", "tags": "", "bait": false, "type": "Video", "likes": 621, "comments": 27, "er": 0.37, "followers": 176247, "date": "2026-10-25", "url": "https://www.instagram.com/p/De7JqBEK89i/", "video": true, "ratio": 0, "score": 0.4, "status": "未处理", "x": 1.0}, {"id": "DgK89YMIZ0t", "tracker": "caroline.shloo 竞对", "competitor": "josephmassie", "caption": "One of those designs that reminds us that, sometimes, the simplest ideas create the most beautiful impact. 🤍\n\nThis is my No Work Centrepiece — a firm favourite from the Flower Class Membership, and one I return to every winter.\n\nThe beauty of this design is in its simplicity. Fresh pine needles become our mechanic, nestled into beautiful clear acrylic cubes from Smithers-Oasis UK, with just handfuls of seasonal flowers and foliage tucked effortlessly into place.\n\nFor this particular arrangement, I’ve used the gorgeous Westminster Abbey roses, alongside an abundance of beautiful winter materials gathered from my garden.\n\nNo complicated mechanics. No unnecessary fuss. Just beautiful seasonal ingredients, a little creativity and a matter of seconds.\n\nAnd the result? A wonderfully natural, abundant winter centrepiece that looks as though it took far longer to create.\n\nIt’s lessons like this that make the Flower Class Membership so special.\n\nAnd for a limited time, membership is on sale, wi", "transcript": "Thanks for watching!", "brk": "Hook类型: 展示成果\n结构: 极致极简作品特写 → 揭秘花园取材与零技巧手法 → 引出限时课程优惠\n为什么火: 用极简高级感视觉抓住眼球，切中“不用繁复花泥技巧也能做出高级感”的省时痛点\n改编角度: 拍摄Caroline用自家花园枝叶和收藏玻璃器皿的极简花艺过程，吸引对美学有追求的学员加入课程", "my": "家里明明买了很多花，插出来却总是觉得很凌乱吗？\n\n很多人以为，插花一定要用花泥和各种复杂的固定工具，才能把花立住。\n\n其实不需要那些复杂的道具，简单的自然材质就能做得很好看。\n\n我们先看第一个方法，用自家花园剪下来的枝叶做结构。你可以挑选一些带有好看线条的树枝，把它交错搭在玻璃器皿里。这样做不仅很稳固，还能让整体有一种自然的层次感。\n\n接着看第二个方法，搭配自己收藏的玻璃器皿。你可以把不同形状的玻璃瓶摆在一起，把刚刚处理好的枝叶插进去。透明的器皿能看到植物的根茎，那种干净的感觉一下子就出来了。\n\n最后看第三个方法，融入当季的色彩和花材。你可以选择几支温和色调的玫瑰，或者节日时用的松枝和果实，轻轻点缀在刚才搭好的结构里面。不需要太整齐，带一点随意的感觉反而更好。\n\n以前总是买很多花回来，却不知道怎么放才好看，插出来的效果总是不对。\n\n学会用结构花艺的方法以后，只要随手拿起花园的剪枝和家里的器皿，就能做出很有设计感的效果。\n\n想学更多插花小技巧就直接私信我，或者随时follow看更多内容。", "tags": "", "bait": false, "type": "Video", "likes": 681, "comments": 6, "er": 0.39, "followers": 176247, "date": "2026-11-25", "url": "https://www.instagram.com/p/DgK89YMIZ0t/", "video": true, "ratio": 0, "score": 0.4, "status": "未处理", "x": 1.0}, {"id": "DffOTvquZnM", "tracker": "caroline.shloo 竞对", "competitor": "josephmassie", "caption": "One of my absolute favourite designs from Flower Class. 🤍\n\nA classic hand-tied bouquet built around a beautiful framework of dried miscanthus — an extraordinary everyday material that, when mature, becomes wonderfully soft, fluffy and feather-like.\n\nThis technique takes time, material and craftsmanship, but the beauty is that the framework can be reused time and time again, reinvented with different flowers and materials for all sorts of occasions.\n\nWe’ve filled this one with the last of the season’s beautiful garden roses, delicate wind anemones and a carefully chosen palette of late-autumn textures and tones.\n\nA celebration of true floristry craftsmanship: taking something simple and natural from the garden and transforming it into something truly extraordinary.\n\nThat’s the magic of flowers. Find this lesson, and 350 more, all within @theflowerclass ✨\n\n#FlowerClass #FloralDesign #Floristry #HandTiedBouquet", "transcript": "I think I gave him big feelings Big feelings I know I can't play with the worst things that I could do Big feelings I know I can't play with the worst things that I could do Let me take things off your mind Cause boy I love you so they're beautifully weathered", "brk": "Hook类型: 视觉成果惊艳展示 + 独家技巧揭秘\n结构: 亮出最美作品（花园枯草做结构） → 拆解环保与重复利用的工艺价值 → 引导至线上/线下课程学习\n为什么火: 用极致的审美和干枯芒草等反常规自然材料的反差，引发同行和审美爱好者的赞叹\n改编角度: 拍摄Caroline自家花园剪下的枝叶与漂流木结构，展示可持续极简花艺的制作过程，引导华人学员报名花艺课", "my": "你总觉得家里摆的插花不够好看，其实只是少了一个漂流木做的主结构。\n\n很多人以为学插花要买很多名贵的进口花材，还得去上好几年的专业设计课。\n\n其实真的不用那么复杂，你缺的不是技巧，而是学会用身边的自然材料来支撑你的花艺。\n\n第一步，在花园修剪一些普通的枝叶，或者找一块漂流木来当做骨架。这个固定的结构能让整盆花瞬间有了立体的层次，不需要买花泥也能稳稳立住。\n\n第二步，拿出你平时收藏的玻璃器皿。把这些简单的枝叶插进去，配上几朵刚从院子里剪下来的花，这种极简的搭配反而更有生活的质感和自然的味道。\n\n第三步，试着做一次结构花艺。就像去年在开封府的大型园林项目里那样，先用线条感强的材料搭出稳固的形状，然后再把节日的气氛和颜色慢慢织进去。\n\n以前你看别人插花觉得好难，买回来的花没几天就散了，总是找不到那种平衡的感觉。\n\n懂了结构花艺以后，你就能用花园里剪下来的枝叶，加上家里现有的玻璃器皿，做出让人眼前一亮的极简作品。\n\n如果你也想学这种自然风格的插花，现在就私信我，follow我看更多花艺小技巧。", "tags": "FlowerClass, FloralDesign, Floristry, HandTiedBouquet", "bait": false, "type": "Video", "likes": 563, "comments": 19, "er": 0.33, "followers": 176247, "date": "2026-11-08", "url": "https://www.instagram.com/p/DffOTvquZnM/", "video": true, "ratio": 0, "score": 0.35, "status": "未处理", "x": 0.9}, {"id": "DfFbm1WuOcx", "tracker": "caroline.shloo 竞对", "competitor": "josephmassie", "caption": "#AD There’s never a bad time to celebrate the seasons, and this beauty features all of my autumn favourites: dahlias, astrantia, chrysanthemums, scabiosa seed pods, clematis ‘Kansas’ and ‘Kibo’, and is finished with just a little ninebark ‘Diabolo’ and Japanese anemone from my own garden too!\n\nDesigned on an @oasisfloralprodcutsuk plant-based OASIS® Renewal® Floral Foam Biolit™ Ring.", "transcript": "Then I'm off to my final build!", "brk": "Hook类型: 展示成果\n结构: 户外花园剪枝 → 结构搭建 → 极致秋日花艺成品特写\n为什么火: 顶级大师的审美降维打击，自然枯山水与极简秋色结合带来极高视觉满足感\n改编角度: 结合Caroline的花园极简与结构花艺，展示“从自家后院剪下枯枝落叶，如何3步变身高级感秋日花艺”", "my": "每天下班回家，看着客厅空荡荡的，总觉得生活少了一点温度。\n\n你是不是觉得，插花一定要去花店买一大堆昂贵的进口花材，还要花很多时间去修剪搭配？\n\n其实不是，只要你学会观察身边的植物，生活处处都是花艺的灵感。\n\n今天教你三个日常就能用到的极简花艺小技巧。\n\n第一个方法，从自家的花园剪下几枝随手可得的枝叶。比如大丽花、菊花，或者几枝简单的绿叶，不需要买什么高级材料。\n\n第二个方法，找出你家里收藏已久的玻璃器皿。不管是平时喝水的杯子，还是角落里闲置的瓶子，都能用来衬托枝叶的自然美感。\n\n第三个方法，用漂流木或者自然的枝条来做基础的结构。把剪好的花草顺着枝条的线条卡进去，整个造型就有了稳固而自然的支撑。\n\n以前你可能会觉得插花太难，买了一堆花却不知道怎么摆放，最后只能看着它们枯萎。\n\n用这些简单的方法以后，你随时都可以用花园剪下的枝叶，在家里做出独一无二的极简花艺设计。\n\n如果你也想学更多这样的插花小技巧，随时可以私信我，或者点个关注看更多内容。", "tags": "AD", "bait": false, "type": "Video", "likes": 501, "comments": 16, "er": 0.29, "followers": 176247, "date": "2026-10-29", "url": "https://www.instagram.com/p/DfFbm1WuOcx/", "video": true, "ratio": 0, "score": 0.31, "status": "未处理", "x": 0.8}, {"id": "DfKj8B7OK5A", "tracker": "caroline.shloo 竞对", "competitor": "josephmassie", "caption": "Berry berry spooky 👻🖤✨", "transcript": "Thanks for watching!", "brk": "", "my": "", "tags": "", "bait": false, "type": "Video", "likes": 472, "comments": 17, "er": 0.28, "followers": 176247, "date": "2026-10-31", "url": "https://www.instagram.com/p/DfKj8B7OK5A/", "video": true, "ratio": 0, "score": 0.3, "status": "未处理", "x": 0.7}, {"id": "Dgc8SldqxtG", "tracker": "caroline.shloo 竞对", "competitor": "josephmassie", "caption": "There is something rather magical about a winter wreath, particularly when it is made with flowers of the season, and for me, chrysanthemums can very much be the stars of the show at this time of year!\n\nAlthough we tend to think of them as quintessentially autumnal blooms, chrysanthemums continue to flourish well into late autumn and winter, bringing an extraordinary abundance of colour, character and form to a time of year when fresh flowers can feel rather few and far between. And goodness, what a joy they are to work with.\n\nAvailable throughout the year, they truly come into their own in the colder months. From wonderfully sculptural forms to delicate, almost fluffy, cloud-like petals, there is a Dutch chrysanthemum for every mood, every palette and every floral fancy.\n\nFor this particular creation, I’ve been working with the beautiful Super Bowl cultivar, using its glorious character to create my favourite kind of winter wreath: the Snowball Wreath.\n\nFor the perfect base for my chr", "transcript": "Santa baby, slip a sable under the tree for me Been an awful good girl, Santa baby So hurry down the chimney tonight", "brk": "Hook类型: 视觉奇观与季节反差\n结构: 节日音乐切入 → 展示冬季花艺特写 → 呈现结构花艺成品\n为什么火: 用冷门时令花材打破冬日沉闷，独特的结构感带来视觉惊艳\n改编角度: 结合Caroline的花园剪枝与漂流木结构，教华人学员用非传统材料做高级冬日花艺", "my": "你看这棵冬青树，只要修剪几枝，插进收藏的玻璃器皿里，就能做出很特别的极简花艺。\n\n很多人以为插花需要买很多昂贵的进口花材，或者必须去花店买专门的工具。\n\n其实不是这样的，只要你看懂植物本身的线条，花园剪下来的枝叶也能做出很好看的设计。\n\n第一个方法，用自家花园剪下来的枝叶做基础。先观察枝条的自然生长方向，选几根线条好看的剪下来。这样不用花钱买材料，还能练好对植物结构的敏感度。\n\n第二个方法，搭配家里收藏的玻璃器皿。找两个平时用的玻璃瓶，把不同高度的枝叶错落放进去。这样能让作品更有层次感，看起来很舒服。\n\n第三个方法，尝试结构花艺的排布。用漂流木或者粗一点的树枝做主结构，把花材和枝叶稳稳地卡在缝隙里。这样做出来的花艺作品，能摆很久也不会散。\n\n以前自己在家随便插花，总是觉得哪里不对，摆在桌上乱糟糟的。\n\n跟着系统的方法去调整枝条的结构之后，花艺作品看起来干净很多，每天看着心情都很好。\n\n如果你也想学这种极简花艺和结构花艺，花艺课程 150/- 起，想学就 DM 我，follow 看更多插花小技巧。", "tags": "JosephMassie, JustChrys, Chrysanthemums, WinterWreath, SnowballWreath", "bait": false, "type": "Video", "likes": 420, "comments": 23, "er": 0.25, "followers": 176247, "date": "2026-12-02", "url": "https://www.instagram.com/p/Dgc8SldqxtG/", "video": true, "ratio": 0, "score": 0.28, "status": "未处理", "x": 0.7}, {"id": "DfhzhI0u-p4", "tracker": "caroline.shloo 竞对", "competitor": "josephmassie", "caption": "I’ve put together a little something for you.\n\nFive of my favourite autumn flower recipes, from a contemporary cosmos arrangement to a rather abundant hydrangea installation, with a few notes on the design decisions behind each one.\n\nIt’s called The Recipe Design Guide: Autumn Edition, and it’s completely free.\n\nI hope it gives you a few new ideas to take back to your own workbench.\n\nYou can download your copy through the link in my bio. 💫", "transcript": "", "brk": "Hook类型: 免费福利诱饵\n结构: 展示秋季作品集锦 → 预告完整干货指南 → 引导主页链接免费领取\n为什么火: 用高价值的免费PDF降低获取门槛，精准吸引对花艺有深度需求的目标受众\n改编角度: 结合Caroline的极简花园材料与结构花艺，推出《四季枝叶花艺配方指南》免费领取引流", "my": "你今天花园剪下来的枝叶，是不是常常不知道怎么插才好看？\n\n很多人以为，学插花一定要买很多昂贵的进口花材，还得去专业的花艺学校上好几个月的课。\n\n其实真的不用这样。\n\n花艺其实可以很简单，从自己花园剪下的枝叶，配上家里收藏的玻璃器皿，就能做出很好看的极简设计。\n\n第一步，观察枝叶的自然形态。选几支长得最有生气的枝条，修剪掉多余的叶子，直接插进玻璃器皿里。这样做能让花艺看起来自然，而且完全不用花钱买新材料。\n\n第二步，尝试做结构花艺。你可以用漂流木来做主结构，把传统的花材和装饰品编织进去。这样做不仅稳固，还能做出很有层次感的效果。\n\n第三步，多看看身边的风景。就像去年我在开封府的大型园林里工作那样，从中国传统建筑和石刻书法里找灵感。把这些感觉放进作品里，设计就会有故事。\n\n以前我看着花园的植物不知从何下手，作品总是显得很乱。\n\n学会用结构思考以后，现在随手剪几枝，就能做出有设计感的小作品。\n\n想学更多插花小技巧就直接私信我，我们下期见。", "tags": "", "bait": false, "type": "Video", "likes": 444, "comments": 18, "er": 0.26, "followers": 176247, "date": "2026-11-09", "url": "https://www.instagram.com/p/DfhzhI0u-p4/", "video": true, "ratio": 0, "score": 0.28, "status": "未处理", "x": 0.7}, {"id": "Df-E-Lcu9Dj", "tracker": "caroline.shloo 竞对", "competitor": "josephmassie", "caption": "A flower crown with a little more imagination… 🌸\n\nOne of my absolute favourite ways to create an elaborate floral crown, using the simplest of foundations: a basic alice band, aluminium wire and floral adhesive from Smithers-Oasis UK.\n\nIt’s all about understanding the mechanics, embracing the possibilities and allowing beautiful flowers to do what they do best.\n\nThis is one of the many designs waiting for you inside Flower Class, with over 350 lessons exploring the wonderful world of floral design — from bridal bouquets and planted arrangements to statement installations, grand archways, centrepieces and everything in between.\n\nAnd right now, our once-a-year Flower Class sale is LIVE!\n\nIf you’ve been waiting for the perfect moment to invest in your creativity, develop your skills and discover a whole new world of floral possibilities, this is it.\n\nExplore the sale and discover all the available discounts via the link in my bio.\n\nDon’t miss this opportunity. I’d love to welcome you into", "transcript": "", "brk": "Hook类型: 展示成果\n结构: 亮眼作品展示 → 揭秘制作技巧与底层逻辑 → 顺势引出线上课程与限时优惠\n为什么火: 用极具美感的成品瞬间抓人眼球，并用专业干货建立信任，最后用限时折扣促成转化。\n改编角度: 展示 Caroline 用花园枝叶或漂流木结构的独特作品，拆解结构技巧，顺势推出花艺课。", "my": "大家总觉得做花艺，非得买一堆进口花材不可。\n\n你可能以为，插花一定要花很多钱买稀有品种，或者去上很贵的专业课，家里才能摆出好看的线条。\n\n其实不是这样的，很多时候只是没有找到对的方法。\n\n第一步，试试用自家花园剪下的枝叶。从院子里修剪一些普通的枝条，顺着它原本的生长方向去搭配，反而能做出很有呼吸感的极简花艺。\n\n第二步，找找家里收藏的玻璃器皿。那些平时放在柜子里的旧杯子、瓶子，拿来装点这些修剪下来的花草，刚好有一种安静的生活质感。\n\n第三步，尝试用漂流木做主结构。就像我之前做圣诞花艺那样，用一块漂流木把传统节日色彩和松枝编织在一起，整个作品立刻就有了自然的呼吸感。\n\n以前你可能觉得插花很难，看着别人做好的成品，自己动手时总觉得乱糟糟的，找不到头绪。\n\n用对这些方法以后，你会发现原来只要花一点心思，身边随手可得的材料，就能变成一件很美的小作品。\n\n想学更多插花小技巧就直接私信我，或者 follow 我们的主页看更多日常分享。", "tags": "", "bait": false, "type": "Video", "likes": 360, "comments": 17, "er": 0.21, "followers": 176247, "date": "2026-11-20", "url": "https://www.instagram.com/p/Df-E-Lcu9Dj/", "video": true, "ratio": 0, "score": 0.23, "status": "未处理", "x": 0.6}, {"id": "Debyza1OjxM", "tracker": "caroline.shloo 竞对", "competitor": "tomasdebruyne", "caption": "What does a place ask of its designer?\n\nWorking across countries and cultures, I begin each commission by reading the place: its architecture, its rhythm and the way people move through it.\n\nFor Moonbloom & The Art of Design (As Above, So Below), commissioned by LJZ Shanghai, the openness of M Focus and Crystal Plaza became the starting point. Preserving that openness was a deliberate design decision, giving light, living nature and the surrounding architecture room to interact.\n\nMoonbloom reimagines the moon through floral form and light , inviting a moment of stillness and wonder within Shanghai’s urban rhythm while Above and below, two translucent landscapes respond to one another, with a living floral sphere between them. Seven coloured lenses invite visitors to experience that same sphere differently.\n\nThe installations remains constant. Colour, position and personal perspective change the encounter.\n\nThat is the intention behind the creative direction: to translate an idea about ", "transcript": "Beauty can attract attention. Feeling creates experience. And experience is often what remains with the people. Cle formula's and the physical form became part of the experience. As you move higher, different relationships begin to appear, and a larger pattern reveals itself. It's about perspective, discovery, and growth. We can do like a short in Chinese, a short kind of thing. The whole atmosphere can let you slowly enjoy yourself. You will smell, you will hear, you will feel. We want the decoration to be lively, with some of the living objects, and the whole decoration will have a light. You will feel that it is a combination of your heart and your breathing. Moon bloom has not changed. What has changed is where you stand. Flower is actually a collection of art. Flower and plants are actually the world that wants to invite you to bring you to them. Moon bloom is actually the meaning of the moon blooming. That's exactly what is in the Mid-Autumn Festival. Why did he choose the 9-9? He thinks that the 9-9 is a very auspicious number. I did not want to bring an European object to Shanghai, and just simply place it. But I equally did not want to imitate Chinese tradition. I wanted to create a dialogue between those two. When I came here with Thomas, I felt that this place was very special, and it made us really surprised. I felt that this is Shanghai. What struck me about New Bond is its contemporary energy. Architecture, commerce, movement, and public life are all happening at the same time. I wanted to add an experience that makes people stop. Commercial environments should also create emotion, curiosity, and of course memory. Before, he had no plans for anything. So when he was doing the gold-plated decoration, his inspiration came from Taihu. Taihu is actually the stone buried in the water, and people discovered it, and people dug it, and people developed it, and slowly and slowly it became like this. So you will see that the whole decoration is very lively, and then it's shiny and natural. It's not very lively, but it has such a big green area, and it's very lively, and it's full of future. Thank you for watching.", "brk": "Hook类型: 身份共鸣\n结构: 空间观察 → 创作理念 → 情感共鸣\n为什么火: 大师视角解读大型商业项目的花艺哲学与在地文化融合\n改编角度: 结合Caroline在开封府的大型项目，分享如何用极简与结构花艺对话东方空间", "my": "从自家花园剪下一枝绿叶，其实就能开始插花。\n\n很多人以为，学花艺必须买很多专业工具，或者去花店买昂贵的进口花材。\n\n其实不需要这样，只要懂得用身边的材料，普通人也能做出好看的作品。\n\n今天分享三个简单的日常花艺设计方法，让你的家里充满自然的氛围。\n\n第一个方法，用自家花园的枝叶做基础。\n\n你可以在院子里剪几枝好看的树枝，或者修剪一下阳台上的植物。\n\n把这些枝叶交错插在容器里，就能撑起整个花艺作品的骨架。\n\n这样做不仅完全不用花钱，还能让作品更有野趣和自然感。\n\n第二个方法，搭配自己收藏的玻璃器皿。\n\n很多人家里都有好看的杯子或者瓶子，却一直放在柜子里不用。\n\n你可以挑两个最近刚发现的玻璃器皿，把剪好的枝叶直接插进去。\n\n透明的玻璃能映出植物的线条，让极简的风格一下子显现出来。\n\n这样做能让普通的容器重新发挥作用，家里也会多一份生活的温度。\n\n第三个方法，融入节庆的色彩和装饰。\n\n如果是过节的时候，可以用漂流木作为Solid structure。\n\n然后把传统的节日颜色和一些简单的装饰品编织进去。\n\n这样做不仅能表达出温暖和快乐的节日氛围，还能留住自然的痕迹。\n\n以前我总觉得插花很难，材料不好找，也不知道该怎么配色。\n\n懂得用花园里的剪枝和收藏的器皿之后，才发现插花其实很简单。\n\n想学更多日常花艺设计，就私信我，或者Follow我看更多插花小技巧。", "tags": "TheArtOfDesign, AsAboveSoBelow, TomasDeBruyne, CreativeDirection, ExperientialDesign", "bait": false, "type": "Video", "likes": 136, "comments": 15, "er": 0.11, "followers": 142642, "date": "2026-10-13", "url": "https://www.instagram.com/p/Debyza1OjxM/", "video": true, "ratio": 0, "score": 0.13, "status": "未处理", "x": 0.3}]</script>
+<script>
+const DATA = JSON.parse(document.getElementById('data').textContent);
+const SUPA = 'https://pkarpjunxuwvnakntoki.supabase.co';
+const ANON = 'sb_publishable_2KUeQQ2EVl_6pbBEch8v7w_zssG492m';
+document.getElementById('updated').textContent = '数据更新于 2026-12-11 12:15 (GMT+8)';
+
+const $ = id => document.getElementById(id);
+const I = n => '<svg class="ic"><use href="#i-' + n + '"/></svg>';
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = n => n >= 1e6 ? (n/1e6).toFixed(1)+'M' : n >= 1e3 ? (n/1e3).toFixed(1)+'K' : String(n);
+const getKey = () => ANON;  // anon key is baked in — safe, can only change status
+const firstLine = c => ((c || '').split('\n').map(l => l.trim()).filter(Boolean)[0] || '(无文案)');
+const byRec = {}; DATA.forEach(d => byRec[d.id] = d);
+
+function toast(msg, ok) {
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  t.style.borderColor = ok ? 'var(--green)' : 'var(--red)';
+  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 2600);
+}
+
+// ---- mission card ----
+function renderMission() {
+  const role = localStorage.getItem('tm_role') || '';
+  const name = localStorage.getItem('tm_name') || '';
+  const pend = DATA.filter(d => d.status === '未处理').length;
+  const hot = DATA.filter(d => d.status === '未处理' && (d.x || 0) >= 2).length;
+  const queue = DATA.filter(d => d.status === '拍摄中').length;
+  const done = DATA.filter(d => d.status === '已处理').length;
+  const m = $('mission');
+  if (role === 'Marketer') {
+    m.innerHTML = '<div class="mt">' + I('flame') + esc(name) + ',任务:从待挑选里选出值得拍的</div>'
+      + '<div class="md">待挑选 <b>' + pend + '</b> 条(其中真爆款 ×2+ 有 <b>' + hot + '</b> 条)'
+      + ' · 从下面清单直接选,或去雷达细看</div>';
+  } else if (role === 'Content Creator') {
+    m.innerHTML = '<div class="mt">' + I('video') + esc(name) + ',任务:清空拍摄中队列</div>'
+      + '<div class="md">队列还有 <b>' + queue + '</b> 条待做 · 已完成共 <b>' + done + '</b> 条</div>';
+  } else {
+    m.innerHTML = '<div class="mt">' + I('flame') + '团队概览</div>'
+      + '<div class="md">待挑选 <b>' + pend + '</b> 条 · 拍摄中 <b>' + queue + '</b> 条 · 已完成 <b>' + done + '</b> 条</div>';
+  }
+}
+
+function orderSections() {
+  // Marketer sees picks first; Creator sees shooting queue first
+  if ((localStorage.getItem('tm_role') || '') === 'Marketer') {
+    $('secShoot').parentNode.insertBefore($('secPick'), $('secShoot'));
+  } else {
+    $('secPick').parentNode.insertBefore($('secShoot'), $('secPick'));
+  }
+}
+
+// ---- identity ----
+function meLabel() {
+  const n = localStorage.getItem('tm_name'), r = localStorage.getItem('tm_role');
+  $('meLabel').innerHTML = n ? '<b>' + esc(n) + '</b>&nbsp;· ' + esc(r || '') : '未登记';
+}
+function showOverlay() {
+  $('oName').value = localStorage.getItem('tm_name') || '';
+  $('oRole').value = localStorage.getItem('tm_role') || 'Marketer';
+  $('overlay').classList.add('show');
+}
+$('oSave').onclick = () => {
+  const n = $('oName').value.trim();
+  if (!n) { $('oName').focus(); return; }
+  localStorage.setItem('tm_name', n);
+  localStorage.setItem('tm_role', $('oRole').value);
+  $('overlay').classList.remove('show');
+  meLabel(); orderSections(); renderMission();
+  refreshStatuses();
+};
+$('meBtn').onclick = showOverlay;
+meLabel();
+if (!localStorage.getItem('tm_name')) showOverlay();
+
+// ---- tabs ----
+document.querySelectorAll('.ntab').forEach(t => t.onclick = () => {
+  document.querySelectorAll('.ntab').forEach(x => x.classList.toggle('on', x === t));
+  document.querySelectorAll('.page').forEach(p => p.classList.toggle('on', p.id === 'p-' + t.dataset.p));
+  if (t.dataset.p === 'radar' && !$('radarWrap').querySelector('iframe')) {
+    const f = document.createElement('iframe'); f.src = 'index.html'; $('radarWrap').appendChild(f);
+  }
+});
+
+// ---- status write ----
+async function setStatus(d, val) {
+  try {
+    const r = await fetch(SUPA + '/rest/v1/posts?post_id=eq.' + encodeURIComponent(d.id), {
+      method: 'PATCH',
+      headers: { 'apikey': ANON, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' },
+      body: JSON.stringify({ status: val })
+    });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    d.status = val;
+    cacheStatus(d.id, val);
+    toast('✓ @' + d.competitor + ' → ' + val, true);
+  } catch (e) {
+    toast('失败: ' + e.message, false);
+  }
+  renderWork();
+}
+
+// ---- 今日工作 ----
+function pillBtn(cls, icon, label) {
+  return '<button class="pill ' + cls + '">' + I(icon) + label + '</button>';
+}
+
+function renderWork() {
+  const pend = DATA.filter(d => d.status === '未处理');
+  const shoot = DATA.filter(d => d.status === '拍摄中');
+  const done = DATA.filter(d => d.status === '已处理');
+  $('stPending').textContent = pend.length;
+  $('stShoot').textContent = shoot.length;
+  $('stDone').textContent = done.length;
+
+  // shooting queue
+  const sl = $('shootList'); sl.innerHTML = '';
+  if (!shoot.length) sl.innerHTML = '<div class="none">队列是空的 — Marketer 去爆款雷达挑几条拖进「拍摄中」</div>';
+  shoot.forEach(d => {
+    const r = document.createElement('div'); r.className = 'row';
+    r.innerHTML = '<a class="who2" href="https://www.instagram.com/' + d.competitor + '/" target="_blank">@' + esc(d.competitor) + '</a>'
+      + ((d.x || 0) >= 2 ? '<span class="xb">×' + d.x + '</span>' : '')
+      + '<span class="hookline">' + esc(firstLine(d.caption)) + '</span>'
+      + '<a class="pill" href="' + d.url + '" target="_blank">' + I('ext') + '原帖</a>'
+      + pillBtn('ok', 'check', '完成') + pillBtn('bad', 'x', '退回');
+    const btns = r.querySelectorAll('button');
+    btns[0].onclick = () => setStatus(d, '已处理');
+    btns[1].onclick = () => setStatus(d, '未处理');
+    sl.appendChild(r);
+  });
+
+  // picks
+  const picks = pend.filter(d => (d.x || 0) >= 2).sort((a, b) => (b.x || 0) - (a.x || 0)).slice(0, 8);
+  const pl = $('pickList'); pl.innerHTML = '';
+  if (!picks.length) pl.innerHTML = '<div class="none">暂时没有 ×2 以上的未处理爆款 — 等周一自动抓新数据</div>';
+  picks.forEach(d => {
+    const r = document.createElement('div'); r.className = 'row';
+    r.innerHTML = '<span class="xb">×' + d.x + '</span>'
+      + '<a class="who2" href="https://www.instagram.com/' + d.competitor + '/" target="_blank">@' + esc(d.competitor) + '</a>'
+      + '<span class="hookline">' + esc(firstLine(d.caption))
+      + '<small>🔥' + d.score + ' · ER ' + d.er + '% · 💬' + fmt(d.comments) + '</small></span>'
+      + '<a class="pill" href="' + d.url + '" target="_blank">' + I('ext') + '原帖</a>'
+      + pillBtn('ok', 'video', '选中拍摄') + pillBtn('bad', 'x', '跳过');
+    const btns = r.querySelectorAll('button');
+    btns[0].onclick = () => setStatus(d, '拍摄中');
+    btns[1].onclick = () => setStatus(d, '跳过');
+    pl.appendChild(r);
+  });
+  renderMission();
+}
+
+function applyStatusCache() {
+  try {
+    const c = JSON.parse(localStorage.getItem('st_cache') || '{}');
+    Object.keys(c).forEach(rid => { const d = byRec[rid]; if (d) d.status = c[rid]; });
+  } catch (e) {}
+}
+
+function cacheStatus(rid, val) {
+  try {
+    const c = JSON.parse(localStorage.getItem('st_cache') || '{}');
+    c[rid] = val; localStorage.setItem('st_cache', JSON.stringify(c));
+  } catch (e) {}
+}
+
+// ---- live statuses from Supabase ----
+async function refreshStatuses() {
+  applyStatusCache(); renderWork();  // last-known statuses first
+  if (Date.now() - (+localStorage.getItem('st_ts') || 0) < 600000) return;  // 10-min throttle
+  localStorage.setItem('st_ts', String(Date.now()));
+  const fresh = {};
+  try {
+    const r = await fetch(SUPA + '/rest/v1/posts?select=post_id,status', { headers: { 'apikey': ANON } });
+    if (!r.ok) return;
+    (await r.json()).forEach(row => {
+      const d = byRec[row.post_id];
+      if (d) d.status = row.status || '未处理';
+      if (row.status && row.status !== '未处理') fresh[row.post_id] = row.status;
+    });
+    localStorage.setItem('st_cache', JSON.stringify(fresh));
+    renderWork();
+  } catch (e) {}
+}
+
+orderSections();
+renderMission();
+renderWork();
+refreshStatuses();
+</script>
+<script>
+(function () {
+  var bs = document.querySelectorAll('.theme button');
+  function mark() { bs.forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-t') === vrTheme.get())); }); }
+  bs.forEach(function (b) { b.addEventListener('click', function () { vrTheme.set(b.getAttribute('data-t')); }); });
+  document.addEventListener('themechange', mark);
+  mark();
+})();
+</script>
+</body>
+</html>
